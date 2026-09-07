@@ -49,7 +49,7 @@ export default function Projects() {
     }`}>
       <SEO
         title="Projects"
-        description="Explore my portfolio of web development, Android apps, video production, and design projects."
+        description="Explore the portfolio projects of Rizki Aditiya Ramadan — web development, Android apps, video production, and design projects at rizkiaditiyar.vercel.app."
         path="/projects"
       />
 

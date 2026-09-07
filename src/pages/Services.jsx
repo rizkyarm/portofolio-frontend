@@ -49,7 +49,7 @@ export default function Services() {
     <div className={isDarkMode ? 'bg-gray-900' : 'bg-white'}>
       <SEO
         title="Services"
-        description="Professional services in web development, mobile app development, video production, and graphic design."
+        description="Professional services by Rizki Aditiya Ramadan — web development, mobile app development, video production, and graphic design. Visit rizkiaditiyar.vercel.app."
         path="/services"
       />
 

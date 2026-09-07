@@ -172,7 +172,7 @@ export default function About() {
     <div className="overflow-x-hidden">
       <SEO
         title="About"
-        description="Learn more about Rizki Aditiya Ramadan — a creative developer with expertise in web development, mobile apps, video production, and UI/UX design."
+        description="Learn more about Rizki Aditiya Ramadan (rizkiaditiyar.vercel.app) — a creative developer with expertise in web development, mobile apps, video production, and UI/UX design."
         path="/about"
       />
 

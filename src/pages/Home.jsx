@@ -62,7 +62,7 @@ export default function Home() {
     <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)] overflow-hidden">
       <SEO
         title="Portfolio"
-        description="Portfolio of Rizki Aditiya Ramadan — Creative Developer & Digital Creator specializing in Web Development, Android Apps, Video Production, and UI/UX Design."
+        description="Portfolio of Rizki Aditiya Ramadan — Creative Developer & Digital Creator at rizkiaditiyar.vercel.app. Specializing in Web Development, Android Apps, Video Production, and UI/UX Design."
         path="/"
       />
 
