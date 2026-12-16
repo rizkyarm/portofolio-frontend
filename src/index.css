@@ -1,27 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --color-bg:      #FAFBFC;
-  --color-surface: #FFFFFF;
-  --color-primary: #10B981;
-  --color-accent:  #6366F1;
-  --color-text:    #0F172A;
-  --color-muted:   #64748B;
-  --color-border:  #E2E8F0;
+  --color-bg:      #F0F1E6;
+  --color-surface: #FBFBF5;
+  --color-primary: #4B5320;
+  --color-accent:  #4B5320;
+  --color-accent-text: #4B5320;
+  --color-accent-fg: #FFFFFF;
+  --color-text:    #1B2011;
+  --color-muted:   #525942;
+  --color-border:  #C9CDB4;
+  --color-border-strong: #525942;
 }
 
 .dark {
-  --color-bg:      #0A0A0F;
-  --color-surface: #12121A;
-  --color-primary: #34D399;
-  --color-accent:  #818CF8;
-  --color-text:    #F1F5F9;
-  --color-muted:   #94A3B8;
-  --color-border:  #1E293B;
+  --color-bg:      #11140D;
+  --color-surface: #1A1F13;
+  --color-primary: #B5C26A;
+  --color-accent:  #B5C26A;
+  --color-accent-text: #BCC97A;
+  --color-accent-fg: #14180C;
+  --color-text:    #EEF0E3;
+  --color-muted:   #A9AF96;
+  --color-border:  #353D27;
+  --color-border-strong: #4B5320;
 }
 
 * {
@@ -37,16 +41,31 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Archivo', system-ui, Arial, sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
   line-height: 1.6;
   overflow-x: hidden;
 }
 
+/* High-contrast keyboard focus ring across both themes */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 ::selection {
-  background-color: rgba(16, 185, 129, 0.2);
-  color: #10B981;
+  background-color: rgba(181, 194, 106, 0.28);
+  color: var(--color-text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 ::-webkit-scrollbar {

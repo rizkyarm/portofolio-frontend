@@ -23,10 +23,10 @@ const ProfileAdmin  = lazy(() => import('../pages/admin/ProfileAdmin'));
 
 function PageLoader() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#0A0A0F]">
+    <div role="status" className="min-h-screen flex items-center justify-center bg-[var(--color-bg)]">
       <div className="flex flex-col items-center gap-4">
-        <div className="w-10 h-10 border-2 border-emerald-500/30 border-t-emerald-500 rounded-full animate-spin" />
-        <p className="text-sm text-gray-500 font-medium">Loading...</p>
+        <div className="w-10 h-10 border-2 border-[var(--color-border)] border-t-[var(--color-accent)] rounded-full animate-spin" />
+        <p className="text-sm text-[var(--color-muted)] font-medium">Loading...</p>
       </div>
     </div>
   );

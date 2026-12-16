@@ -5,15 +5,17 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sora: ['Sora', 'sans-serif'],
-        sans: ['DM Sans', 'sans-serif'],
+        display: ['Anton', 'Impact', 'sans-serif'],
+        sora: ['Anton', 'Impact', 'sans-serif'],
+        sans: ['Archivo', 'system-ui', 'Arial', 'sans-serif'],
       },
       colors: {
         brand: {
-          purple: '#6c5ce7',
-          light:  '#a29bfe',
-          pale:   '#ede9fe',
-          navy:   '#0f172a',
+          olive: '#4B5320',
+          lime: '#B5C26A',
+          'lime-soft': '#BCC97A',
+          dark: '#11140D',
+          light: '#F0F1E6',
         }
       },
       keyframes: {

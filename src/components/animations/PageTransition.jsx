@@ -1,36 +1,33 @@
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 
 const pageVariants = {
   initial: {
     opacity: 0,
-    y: 20,
-    filter: 'blur(4px)',
+    y: 8,
   },
   animate: {
     opacity: 1,
     y: 0,
-    filter: 'blur(0px)',
     transition: {
-      duration: 0.5,
-      ease: [0.25, 0.46, 0.45, 0.94],
+      duration: 0.22,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
   exit: {
     opacity: 0,
-    y: -10,
-    filter: 'blur(4px)',
     transition: {
-      duration: 0.3,
+      duration: 0.12,
     },
   },
 };
+
 export default function PageTransition({ children }) {
   const location = useLocation();
 
   return (
     <AnimatePresence mode="wait">
-      <motion.div
+      <Motion.div
         key={location.pathname}
         variants={pageVariants}
         initial="initial"
@@ -38,7 +35,7 @@ export default function PageTransition({ children }) {
         exit="exit"
       >
         {children}
-      </motion.div>
+      </Motion.div>
     </AnimatePresence>
   );
 }

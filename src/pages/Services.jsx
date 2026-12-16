@@ -1,340 +1,206 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle, Monitor, Smartphone, Video, Palette, Code, Layers } from 'lucide-react';
-import { useDarkMode } from '../context/DarkModeContext';
+import { CheckCircle, RefreshCw, WifiOff } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
-
-const iconMap = {
-  monitor:    Monitor,
-  smartphone: Smartphone,
-  video:      Video,
-  palette:    Palette,
-  code:       Code,
-  layers:     Layers,
-};
-
-const dummyServices = [];
 
 const processSteps = [
   {
     num: '01',
     title: 'Diskusi & Brief',
-    desc: 'Kita mulai dengan diskusi mendalam tentang kebutuhan, tujuan, dan ekspektasi project kamu.',
+    desc: 'Diskusi kebutuhan, tujuan produk, dan ekspektasi teknis project Anda.',
   },
   {
     num: '02',
     title: 'Proposal & Quote',
-    desc: 'Saya kirim proposal detail berisi scope pekerjaan, timeline, dan estimasi biaya yang transparan.',
+    desc: 'Scope pekerjaan, timeline milestone, dan estimasi biaya yang transparan.',
   },
   {
     num: '03',
     title: 'Design & Development',
-    desc: 'Proses pengerjaan dimulai dengan update progress berkala. Kamu bisa review setiap milestone.',
+    desc: 'Pengerjaan bertahap dengan update progress berkala di setiap milestone.',
   },
   {
     num: '04',
     title: 'Revisi & Deliver',
-    desc: 'Finalisasi berdasarkan feedback, testing menyeluruh, lalu handoff file atau deploy ke production.',
+    desc: 'Finalisasi berdasarkan feedback, pengujian, lalu handoff atau deploy ke production.',
   },
 ];
 
 export default function Services() {
-  const { isDarkMode } = useDarkMode();
-  const { data: services = [], loading } = useApiCache('/services', { initialValue: [] });
-
-  const displayServices = loading ? [] : services;
+  const {
+    data: services = [],
+    loading,
+    error,
+    fromCache,
+    refetch,
+  } = useApiCache('/services', { initialValue: [] });
 
   return (
-    <div className={isDarkMode ? 'bg-gray-900' : 'bg-white'}>
+    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <SEO
         title="Services"
-        description="Professional services by Rizki Aditiya Ramadan — web development, mobile app development, video production, and graphic design. Visit rizkiaditiyar.vercel.app."
+        description="Professional services by Rizki Aditiya Ramadan: web development, mobile app development, video production, and graphic design. Visit rizkiaditiyar.vercel.app."
         path="/services"
       />
 
-      <section className={`py-20 ${isDarkMode ? 'bg-gray-800' : 'bg-gradient-to-br from-purple-50 via-white to-blue-50'}`}>
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <div className={`inline-block text-xs font-semibold text-green-600 uppercase tracking-widest px-3 py-1.5 rounded-full mb-4 ${
-            isDarkMode ? 'bg-brand-purple/20' : 'bg-brand-pale'
-          }`}>
-            What I Offer
+      {(fromCache || error) && !loading && (
+        <div role="status" className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5">
+          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
+            <span className="inline-flex items-center gap-2">
+              <WifiOff size={14} className="text-[var(--color-accent-text)]" aria-hidden="true" />
+              {error ? 'Backend unreachable. Could not load latest services.' : 'Showing cached services.'}
+            </span>
+            <button
+              type="button"
+              onClick={refetch}
+              className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-accent-text)] hover:underline"
+            >
+              <RefreshCw size={12} aria-hidden="true" />
+              Retry sync
+            </button>
           </div>
-          <h1 className={`font-sora font-bold text-5xl mb-5 ${
-            isDarkMode ? 'text-white' : 'text-gray-900'
-          }`}>
-            Services
-          </h1>
-          <p className={`text-lg max-w-xl mx-auto leading-relaxed ${
-            isDarkMode ? 'text-gray-400' : 'text-gray-500'
-          }`}>
-            Dari desain hingga deployment — saya menawarkan solusi digital
-            lengkap yang disesuaikan dengan kebutuhan dan budget kamu.
-          </p>
         </div>
+      )}
+
+      <section className="max-w-5xl mx-auto px-6 pt-10 pb-8 border-b border-[var(--color-border)]">
+        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)] mb-2">
+          What I Offer
+        </p>
+        <h1 className="font-display uppercase text-5xl sm:text-6xl tracking-tight text-[var(--color-text)] mb-3">
+          SERVICES
+        </h1>
+        <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-2xl leading-relaxed">
+          Dari desain hingga deployment, solusi digital yang disesuaikan dengan kebutuhan dan anggaran project Anda.
+        </p>
       </section>
 
-      <section className={`max-w-6xl mx-auto px-6 py-20 ${
-        isDarkMode ? 'bg-gray-900' : 'bg-white'
-      }`}>
+      <section className="max-w-5xl mx-auto px-6 py-12">
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className={`rounded-2xl h-72 animate-pulse ${
-                isDarkMode ? 'bg-gray-800' : 'bg-gray-100'
-              }`} />
-            ))}
+          <div role="status" className="space-y-4">
+            <p className="text-xs text-[var(--color-muted)]">Loading services...</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3].map((i) => (
+                <div
+                  key={i}
+                  className="h-72 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] animate-pulse"
+                />
+              ))}
+            </div>
+          </div>
+        ) : services.length === 0 ? (
+          <div className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] p-10 text-center">
+            <h2 className="text-lg font-semibold text-[var(--color-text)] mb-2">
+              Services unavailable
+            </h2>
+            <p className="text-sm text-[var(--color-muted)] mb-5">
+              {error ? 'Could not reach the backend API.' : 'No services published yet.'}
+            </p>
+            <button
+              type="button"
+              onClick={refetch}
+              className="min-h-[44px] px-5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-xs font-semibold"
+            >
+              Retry sync
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {displayServices.map((service) => {
-              const IconComponent = iconMap[service.icon] || Layers;
-              const isFeatured    = service.featured || false;
-              const includes      = service.includes || [];
-
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {services.map((service) => {
+              const includes = service.includes || [];
+              const isFeatured = Boolean(service.featured);
               return (
-                <div
+                <article
                   key={service.id}
-                  className={`relative rounded-2xl border overflow-hidden hover:shadow-lg transition-all group ${
-                    isDarkMode ? 'bg-gray-800 border-gray-700 hover:border-green-800' : 'bg-white border-gray-100'
-                  } ${
+                  className={`rounded-lg p-6 flex flex-col justify-between border ${
                     isFeatured
-                      ? isDarkMode
-                        ? 'ring-2 ring-green-600 ring-offset-2 ring-offset-green-600 border-green-600'
-                        : 'border-green-600 ring-2 ring-green-600 ring-offset-2'
-                      : ''
+                      ? 'bg-[#4B5320] text-[#F4F5EA] border-[#4B5320]'
+                      : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]'
                   }`}
                 >
-                  
-                  {isFeatured && (
-                    <div className="absolute top-4 right-4 bg-green-600 text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                      Most Popular
-                    </div>
-                  )}
-
-                  
-                  <div className={`h-2 w-full bg-gradient-to-r ${service.color || 'from-green-600 to-green-400'}`} />
-
-                  <div className="p-6">
-                    
-                    <div className={`w-12 h-12 rounded-xl ${service.bgLight || 'bg-brand-pale'} flex items-center justify-center mb-4`}>
-                      <IconComponent
-                        size={22}
-                        className={service.textColor || 'text-green-600'}
-                      />
-                    </div>
-
-                  
-                    <div className="flex items-start justify-between gap-2 mb-3">
-                      <h3 className={`font-sora font-bold text-lg leading-tight ${
-                        isDarkMode ? 'text-white' : 'text-gray-900'
-                      }`}>
+                  <div>
+                    <div className="flex items-start justify-between gap-3 mb-3">
+                      <h2 className={`text-lg font-semibold ${isFeatured ? 'text-[#F4F5EA]' : 'text-[var(--color-text)]'}`}>
                         {service.title}
-                      </h3>
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap flex-shrink-0 ${
-                        isDarkMode ? 'text-green-600 bg-green-600/20' : 'text-green-600 bg-green-100'
-                      }`}>
-                        {service.price_range}
-                      </span>
+                      </h2>
+                      {service.price_range && (
+                        <span
+                          className={`text-xs font-bold whitespace-nowrap ${
+                            isFeatured ? 'text-[#F4F5EA]' : 'text-[var(--color-accent-text)]'
+                          }`}
+                        >
+                          {service.price_range}
+                        </span>
+                      )}
                     </div>
 
-                    
-                    <p className={`text-sm leading-relaxed mb-5 ${
-                      isDarkMode ? 'text-gray-400' : 'text-gray-400'
-                    }`}>
+                    <p className={`text-sm leading-relaxed mb-5 ${isFeatured ? 'text-[#E0E4CB]' : 'text-[var(--color-muted)]'}`}>
                       {service.description}
                     </p>
 
-                    
-                    <ul className="flex flex-col gap-2 mb-6">
-                      {includes.slice(0, 5).map((item) => (
-                        <li
-                          key={item}
-                          className={`flex items-center gap-2 text-sm ${
-                            isDarkMode ? 'text-gray-400' : 'text-gray-600'
-                          }`}
-                        >
-                          <CheckCircle
-                            size={14}
-                            className="text-green-500 flex-shrink-0"
-                          />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-
-                    
-                    <Link
-                      to="/contact"
-                      className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                        isFeatured
-                          ? 'bg-green-600 text-white hover:bg-green-700'
-                          : isDarkMode
-                          ? 'border border-gray-600 text-gray-300 hover:border-green-600 hover:text-green-600'
-                          : 'border border-gray-200 text-gray-700 hover:border-green-600 hover:text-green-600'
-                      }`}
-                    >
-                      Discuss Project
-                      <ArrowRight size={14} />
-                    </Link>
+                    {includes.length > 0 && (
+                      <ul className="space-y-2 mb-6">
+                        {includes.slice(0, 5).map((item) => (
+                          <li
+                            key={item}
+                            className={`flex items-start gap-2 text-xs ${
+                              isFeatured ? 'text-[#E0E4CB]' : 'text-[var(--color-muted)]'
+                            }`}
+                          >
+                            <CheckCircle
+                              size={14}
+                              className={`mt-0.5 flex-shrink-0 ${
+                                isFeatured ? 'text-[#F4F5EA]' : 'text-[var(--color-accent-text)]'
+                              }`}
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
-                </div>
+
+                  <Link
+                    to="/contact"
+                    className={`inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 ${
+                      isFeatured
+                        ? 'bg-[#F4F5EA] text-[#14180C]'
+                        : 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]'
+                    }`}
+                  >
+                    Inquire about this service
+                  </Link>
+                </article>
               );
             })}
           </div>
         )}
       </section>
 
-      <section className={`py-20 ${
-        isDarkMode ? 'bg-gray-800' : 'bg-gray-50'
-      }`}>
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="text-center mb-12">
-            <div className="text-xs font-semibold text-green-600 uppercase tracking-widest mb-2">
-              How It Works
+      {/* Workflow Section */}
+      <section className="max-w-5xl mx-auto px-6 py-12 border-t border-[var(--color-border)]">
+        <h2 className="font-display text-3xl sm:text-4xl text-[var(--color-text)] mb-8">
+          Workflow
+        </h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {processSteps.map((step) => (
+            <div
+              key={step.num}
+              className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] p-5"
+            >
+              <p className="text-xs font-bold text-[var(--color-accent-text)] mb-2">
+                {step.num}
+              </p>
+              <h3 className="text-base font-semibold text-[var(--color-text)] mb-1.5">
+                {step.title}
+              </h3>
+              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
+                {step.desc}
+              </p>
             </div>
-            <h2 className={`font-sora font-bold text-4xl ${
-              isDarkMode ? 'text-white' : 'text-gray-900'
-            }`}>
-              Cara Kerja Saya
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {processSteps.map((step, idx) => (
-              <div key={step.num} className="relative">
-                
-                {idx < processSteps.length - 1 && (
-                  <div className={`hidden md:block absolute top-8 left-full w-full h-px z-0 ${
-                    isDarkMode ? 'bg-gray-700' : 'bg-gray-200'
-                  }`} />
-                )}
-
-                <div className={`relative z-10 rounded-2xl p-6 border hover:shadow-md transition-shadow ${
-                  isDarkMode 
-                    ? 'bg-gray-900 border-gray-700 hover:border-green-800' 
-                    : 'bg-white border-gray-100'
-                }`}>
-                  <div className="font-sora font-bold text-3xl text-green-600 mb-4">
-                    {step.num}
-                  </div>
-                  <h3 className={`font-sora font-bold mb-2 ${
-                    isDarkMode ? 'text-white' : 'text-gray-900'
-                  }`}>
-                    {step.title}
-                  </h3>
-                  <p className={`text-sm leading-relaxed ${
-                    isDarkMode ? 'text-gray-400' : 'text-gray-400'
-                  }`}>
-                    {step.desc}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className={`max-w-3xl mx-auto px-6 py-20 ${
-        isDarkMode ? 'bg-gray-900' : 'bg-white'
-      }`}>
-        <div className="text-center mb-12">
-          <div className="text-xs font-semibold text-green-600 uppercase tracking-widest mb-2">
-            FAQ
-          </div>
-          <h2 className={`font-sora font-bold text-4xl ${
-            isDarkMode ? 'text-white' : 'text-gray-900'
-          }`}>
-            Pertanyaan Umum
-          </h2>
-        </div>
-
-        <div className="flex flex-col gap-4">
-          {faqs.map((faq) => (
-            <FaqItem key={faq.q} faq={faq} isDarkMode={isDarkMode} />
           ))}
         </div>
       </section>
-
-      <section className={isDarkMode ? 'bg-gray-800 py-20' : 'bg-brand-navy py-20'}>
-        <div className="max-w-2xl mx-auto px-6 text-center">
-          <h2 className="font-sora font-bold text-4xl text-white mb-4">
-            Siap memulai project?
-          </h2>
-          <p className={`mb-8 leading-relaxed ${
-            isDarkMode ? 'text-gray-400' : 'text-slate-400'
-          }`}>
-            Ceritakan kebutuhan kamu dan saya akan balas dalam 24 jam
-            dengan estimasi waktu dan biaya yang transparan.
-          </p>
-          <Link
-            to="/contact"
-            className="inline-flex items-center gap-2 px-8 py-4 bg-green-600 text-white font-semibold rounded-xl hover:bg-green-700 transition-colors text-lg"
-          >
-            Hubungi Saya
-            <ArrowRight size={18} />
-          </Link>
-        </div>
-      </section>
-
     </div>
   );
 }
-
-function FaqItem({ faq, isDarkMode }) {
-  const [open, setOpen] = useState(false);
-
-  return (
-    <div className={`rounded-2xl border overflow-hidden ${
-      isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'
-    }`}>
-      <button
-        onClick={() => setOpen(!open)}
-        className={`w-full flex items-center justify-between p-5 text-left transition-colors ${
-          isDarkMode ? 'hover:bg-gray-700' : 'hover:bg-gray-50'
-        }`}
-      >
-        <span className={`font-semibold pr-4 ${
-          isDarkMode ? 'text-white' : 'text-gray-900'
-        }`}>{faq.q}</span>
-        <span className={`text-xl flex-shrink-0 transition-transform duration-200 ${
-          open ? 'rotate-45' : ''
-        } text-green-600`}>
-          +
-        </span>
-      </button>
-      {open && (
-        <div className={`px-5 pb-5 text-sm leading-relaxed border-t pt-4 ${
-          isDarkMode 
-            ? 'text-gray-400 border-gray-700' 
-            : 'text-gray-500 border-gray-50'
-        }`}>
-          {faq.a}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const faqs = [
-  {
-    q: 'Berapa lama waktu pengerjaan satu project?',
-    a: 'Tergantung kompleksitas — landing page sederhana 3-7 hari, web app penuh 2-6 minggu, mobile app 4-8 minggu. Timeline detail akan tercantum di proposal.',
-  },
-  {
-    q: 'Apakah tersedia cicilan pembayaran?',
-    a: 'Ya, saya menggunakan sistem DP 50% di awal dan 50% setelah project selesai. Untuk project besar bisa dibagi 3 termin.',
-  },
-  {
-    q: 'Apakah ada garansi setelah project selesai?',
-    a: 'Tersedia masa garansi bug-free 30 hari setelah delivery. Untuk paket Full-Stack Development sudah termasuk maintenance 3 bulan.',
-  },
-  {
-    q: 'Teknologi apa yang kamu gunakan?',
-    a: 'Frontend: React, Tailwind CSS. Mobile: Flutter, Firebase. Backend: Laravel, MySQL, Node.js. Video: Adobe Premiere Pro, After Effects.',
-  },
-  {
-    q: 'Bagaimana cara memulai kerja sama?',
-    a: 'Cukup isi form di halaman Contact atau hubungi langsung via WhatsApp/email. Kita akan jadwalkan sesi diskusi gratis 30 menit.',
-  },
-];
