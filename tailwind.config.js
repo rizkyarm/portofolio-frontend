@@ -5,17 +5,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        display: ['Anton', 'Impact', 'sans-serif'],
-        sora: ['Anton', 'Impact', 'sans-serif'],
-        sans: ['Archivo', 'system-ui', 'Arial', 'sans-serif'],
+        display: ['Gloock', 'Georgia', 'serif'],
+        serif: ['Gloock', 'Georgia', 'serif'],
+        sans: ['Figtree', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        mono: ['ui-monospace', 'Menlo', 'Consolas', 'monospace'],
       },
       colors: {
         brand: {
-          olive: '#4B5320',
-          lime: '#B5C26A',
-          'lime-soft': '#BCC97A',
-          dark: '#11140D',
-          light: '#F0F1E6',
+          stone: '#EBE7E0',
+          paper: '#F5F2EC',
+          forest: '#232B28',
+          night: '#141917',
+          ochre: '#7C5D14',
+          'ochre-lit': '#D4AD4C',
         }
       },
       keyframes: {

@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle, RefreshCw, WifiOff } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
+import { useChReveal } from '../hooks/useReveal';
 
 const processSteps = [
   {
@@ -27,6 +29,7 @@ const processSteps = [
 ];
 
 export default function Services() {
+  const pageRef = useRef(null);
   const {
     data: services = [],
     loading,
@@ -35,8 +38,10 @@ export default function Services() {
     refetch,
   } = useApiCache('/services', { initialValue: [] });
 
+  useChReveal(pageRef, `${loading}-${services.length}`);
+
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div ref={pageRef} className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <SEO
         title="Services"
         description="Professional services by Rizki Aditiya Ramadan: web development, mobile app development, video production, and graphic design. Visit rizkiaditiyar.vercel.app."
@@ -62,19 +67,24 @@ export default function Services() {
         </div>
       )}
 
-      <section className="max-w-5xl mx-auto px-6 pt-10 pb-8 border-b border-[var(--color-border)]">
-        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)] mb-2">
-          What I Offer
-        </p>
-        <h1 className="font-display uppercase text-5xl sm:text-6xl tracking-tight text-[var(--color-text)] mb-3">
-          SERVICES
-        </h1>
-        <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-2xl leading-relaxed">
-          Dari desain hingga deployment, solusi digital yang disesuaikan dengan kebutuhan dan anggaran project Anda.
-        </p>
+      <section className="relative border-b border-[var(--color-border)]">
+        <div className="wf-lines hidden md:grid" aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className="wf-rv relative z-10 max-w-6xl mx-auto px-6 lg:px-10 pt-14 pb-12">
+          <p className="wf-label mb-4">
+            <b>02</b> What I Offer
+          </p>
+          <h1 className="wf-h2 text-[var(--color-text)] mb-4">
+            Services.
+          </h1>
+          <p className="text-base text-[var(--color-muted)] max-w-[48ch] leading-relaxed">
+            Dari desain hingga deployment, solusi digital yang disesuaikan dengan kebutuhan dan anggaran project Anda.
+          </p>
+        </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-12">
+      <section className="max-w-6xl mx-auto px-6 lg:px-10 py-14 lg:py-20">
         {loading ? (
           <div role="status" className="space-y-4">
             <p className="text-xs text-[var(--color-muted)]">Loading services...</p>
@@ -82,14 +92,14 @@ export default function Services() {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-72 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] animate-pulse"
+                  className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] h-72 animate-pulse"
                 />
               ))}
             </div>
           </div>
         ) : services.length === 0 ? (
-          <div className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] p-10 text-center">
-            <h2 className="text-lg font-semibold text-[var(--color-text)] mb-2">
+          <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-10 text-center">
+            <h2 className="wf-serif text-2xl text-[var(--color-text)] mb-2">
               Services unavailable
             </h2>
             <p className="text-sm text-[var(--color-muted)] mb-5">
@@ -98,34 +108,34 @@ export default function Services() {
             <button
               type="button"
               onClick={refetch}
-              className="min-h-[44px] px-5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-xs font-semibold"
+              className="wf-pill-ink text-xs"
             >
               Retry sync
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className={`grid grid-cols-1 gap-6 ${services.length <= 2 ? 'md:grid-cols-2' : 'md:grid-cols-2 lg:grid-cols-3'}`}>
             {services.map((service) => {
               const includes = service.includes || [];
               const isFeatured = Boolean(service.featured);
               return (
                 <article
                   key={service.id}
-                  className={`rounded-lg p-6 flex flex-col justify-between border ${
+                  className={`rounded-xl p-7 flex flex-col justify-between border ${
                     isFeatured
-                      ? 'bg-[#4B5320] text-[#F4F5EA] border-[#4B5320]'
+                      ? 'bg-[#141917] text-[#EBE7E0] border-[#141917]'
                       : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]'
                   }`}
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
-                      <h2 className={`text-lg font-semibold ${isFeatured ? 'text-[#F4F5EA]' : 'text-[var(--color-text)]'}`}>
+                      <h2 className={`wf-serif text-2xl ${isFeatured ? 'text-[#EBE7E0]' : 'text-[var(--color-text)]'}`}>
                         {service.title}
                       </h2>
                       {service.price_range && (
                         <span
-                          className={`text-xs font-bold whitespace-nowrap ${
-                            isFeatured ? 'text-[#F4F5EA]' : 'text-[var(--color-accent-text)]'
+                          className={`text-xs font-bold uppercase tracking-[0.08em] whitespace-nowrap ${
+                            isFeatured ? 'text-[#D4AD4C]' : 'text-[var(--color-accent-text)]'
                           }`}
                         >
                           {service.price_range}
@@ -133,23 +143,23 @@ export default function Services() {
                       )}
                     </div>
 
-                    <p className={`text-sm leading-relaxed mb-5 ${isFeatured ? 'text-[#E0E4CB]' : 'text-[var(--color-muted)]'}`}>
+                    <p className={`text-sm leading-relaxed mb-5 ${isFeatured ? 'text-[#EBE7E0]/80' : 'text-[var(--color-muted)]'}`}>
                       {service.description}
                     </p>
 
                     {includes.length > 0 && (
-                      <ul className="space-y-2 mb-6">
+                      <ul className="space-y-2.5 mb-7">
                         {includes.slice(0, 5).map((item) => (
                           <li
                             key={item}
                             className={`flex items-start gap-2 text-xs ${
-                              isFeatured ? 'text-[#E0E4CB]' : 'text-[var(--color-muted)]'
+                              isFeatured ? 'text-[#EBE7E0]/85' : 'text-[var(--color-muted)]'
                             }`}
                           >
                             <CheckCircle
                               size={14}
                               className={`mt-0.5 flex-shrink-0 ${
-                                isFeatured ? 'text-[#F4F5EA]' : 'text-[var(--color-accent-text)]'
+                                isFeatured ? 'text-[#D4AD4C]' : 'text-[var(--color-accent-text)]'
                               }`}
                               aria-hidden="true"
                             />
@@ -162,11 +172,7 @@ export default function Services() {
 
                   <Link
                     to="/contact"
-                    className={`inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 ${
-                      isFeatured
-                        ? 'bg-[#F4F5EA] text-[#14180C]'
-                        : 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]'
-                    }`}
+                    className={isFeatured ? 'wf-pill w-full' : 'wf-pill-ink w-full'}
                   >
                     Inquire about this service
                   </Link>
@@ -177,28 +183,32 @@ export default function Services() {
         )}
       </section>
 
-      {/* Workflow Section */}
-      <section className="max-w-5xl mx-auto px-6 py-12 border-t border-[var(--color-border)]">
-        <h2 className="font-display text-3xl sm:text-4xl text-[var(--color-text)] mb-8">
-          Workflow
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {processSteps.map((step) => (
-            <div
-              key={step.num}
-              className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] p-5"
-            >
-              <p className="text-xs font-bold text-[var(--color-accent-text)] mb-2">
-                {step.num}
-              </p>
-              <h3 className="text-base font-semibold text-[var(--color-text)] mb-1.5">
-                {step.title}
-              </h3>
-              <p className="text-xs text-[var(--color-muted)] leading-relaxed">
-                {step.desc}
-              </p>
-            </div>
-          ))}
+      <section className="wf-night relative py-16 lg:py-24">
+        <div className="wf-lines hidden md:grid" aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className="wf-rv relative z-10 max-w-6xl mx-auto px-6 lg:px-10">
+          <p className="wf-label mb-3">
+            <b>03</b> Process
+          </p>
+          <h2 className="wf-h2 text-[#EBE7E0] mb-12">
+            Workflow.
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 border-t border-[var(--line-cream)] pt-8">
+            {processSteps.map((step) => (
+              <div key={step.num}>
+                <p className="wf-serif text-2xl text-[#D4AD4C] mb-2">
+                  {step.num}
+                </p>
+                <h3 className="text-base font-semibold text-[#EBE7E0] mb-1.5">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-[var(--dim)] leading-relaxed">
+                  {step.desc}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </div>

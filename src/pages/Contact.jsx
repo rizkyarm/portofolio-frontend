@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, CheckCircle, Mail, MapPin, Phone, Send } from 'lucide-react';
 import api from '../services/api';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
+import { useChReveal } from '../hooks/useReveal';
 
 const serviceOptions = [
   'Web Development',
@@ -47,6 +48,7 @@ function FormField({ id, label, error, children }) {
 }
 
 export default function Contact() {
+  const pageRef = useRef(null);
   const { data: profile = null } = useApiCache('/profile', {
     transform: (res) => res.data?.data || res.data || null,
     initialValue: null,
@@ -62,6 +64,7 @@ export default function Contact() {
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle');
   const [openFaq, setOpenFaq] = useState(null);
+  useChReveal(pageRef, 'contact');
 
   const update = (field) => (e) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -129,26 +132,31 @@ export default function Contact() {
     'w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-muted)]';
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div ref={pageRef} className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
       <SEO
         title="Contact"
         description="Get in touch with Rizki Aditiya Ramadan for project inquiries, collaborations, or just to say hello."
         path="/contact"
       />
 
-      <section className="max-w-5xl mx-auto px-6 pt-10 pb-8 border-b border-[var(--color-border)]">
-        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)] mb-2">
-          Inquiry
-        </p>
-        <h1 className="font-display uppercase text-5xl sm:text-6xl tracking-tight text-[var(--color-text)] mb-3">
-          CONTACT
-        </h1>
-        <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-2xl leading-relaxed">
-          Ceritakan kebutuhan sistem, aplikasi, atau desain yang ingin Anda bangun.
-        </p>
+      <section className="relative border-b border-[var(--color-border)]">
+        <div className="wf-lines hidden md:grid" aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className="wf-rv relative z-10 max-w-6xl mx-auto px-6 lg:px-10 pt-14 pb-12">
+          <p className="wf-label mb-4">
+            <b>01</b> Inquiry
+          </p>
+          <h1 className="wf-h2 text-[var(--color-text)] mb-4">
+            Contact.
+          </h1>
+          <p className="text-base text-[var(--color-muted)] max-w-[48ch] leading-relaxed">
+            Ceritakan kebutuhan sistem, aplikasi, atau desain yang ingin Anda bangun.
+          </p>
+        </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-12">
+      <section className="max-w-6xl mx-auto px-6 lg:px-10 py-12 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Contact Details */}
           <div className="lg:col-span-5 space-y-6">
@@ -261,7 +269,7 @@ export default function Contact() {
                   initial={{ opacity: 0, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.18, ease: 'easeOut' }}
-                  className="rounded-md bg-[#4B5320] text-[#F4F5EA] px-4 py-3 text-sm flex items-center gap-2.5"
+                  className="rounded-md bg-[var(--color-accent)] text-[var(--color-accent-fg)] px-4 py-3 text-sm flex items-center gap-2.5"
                 >
                   <CheckCircle size={16} aria-hidden="true" />
                   Pesan berhasil dikirim. Terima kasih, saya akan segera membalas.
@@ -351,7 +359,7 @@ export default function Contact() {
               <button
                 type="submit"
                 disabled={status === 'loading'}
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-sm font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity"
+                className="wf-pill-ink disabled:opacity-60"
               >
                 <Send size={15} aria-hidden="true" />
                 {status === 'loading' ? 'Sending...' : 'Send Message'}

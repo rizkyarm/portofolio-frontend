@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
 import { RefreshCw, Search, WifiOff } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
+import { useChReveal } from '../hooks/useReveal';
 import { getFileUrl } from '../utils/media';
 import ImageCarousel from '../components/shared/ImageCarousel';
 
@@ -26,7 +27,7 @@ function ProjectItem({ project }) {
   return (
     <Link
       to={`/projects/${project.slug || project.id}`}
-      className="group block rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-accent)] overflow-hidden transition-colors"
+      className="group block rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] overflow-hidden transition-colors"
     >
       <div className="aspect-[16/10] bg-[var(--color-bg)] border-b border-[var(--color-border)] overflow-hidden">
         {allImages.length > 0 ? (
@@ -42,28 +43,28 @@ function ProjectItem({ project }) {
         )}
       </div>
 
-      <div className="p-5">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)]">
+      <div className="p-6">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-accent-text)]">
             {project.category || 'Project'}
           </span>
           {project.is_featured && (
-            <span className="text-[11px] font-semibold text-[var(--color-muted)]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-muted)]">
               Featured
             </span>
           )}
         </div>
 
-        <h3 className="text-lg font-semibold text-[var(--color-text)] group-hover:text-[var(--color-accent-text)] transition-colors line-clamp-1 mb-1.5">
+        <h2 className="wf-serif text-2xl text-[var(--color-text)] group-hover:text-[var(--color-accent-text)] transition-colors line-clamp-1 mb-2">
           {project.title}
-        </h3>
+        </h2>
 
         <p className="text-sm text-[var(--color-muted)] leading-relaxed line-clamp-2 mb-3">
           {project.short_description || project.description}
         </p>
 
         {Array.isArray(project.tags) && project.tags.length > 0 && (
-          <p className="text-xs text-[var(--color-muted)]">
+          <p className="text-xs font-medium text-[var(--color-muted)]">
             {project.tags.slice(0, 3).join(' · ')}
           </p>
         )}
@@ -73,6 +74,11 @@ function ProjectItem({ project }) {
 }
 
 export default function Projects() {
+  const pageRef = useRef(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialCat = searchParams.get('category');
+  const validCat = filterTabs.some((t) => t.key === initialCat) ? initialCat : 'all';
+
   const {
     data: projects = [],
     loading,
@@ -90,8 +96,21 @@ export default function Projects() {
     },
   });
 
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [activeFilter, setActiveFilter] = useState(validCat);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useChReveal(pageRef, `${activeFilter}-${loading}`);
+
+  const handleCategoryChange = (key) => {
+    setActiveFilter(key);
+    const next = new URLSearchParams(searchParams);
+    if (key === 'all') {
+      next.delete('category');
+    } else {
+      next.set('category', key);
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const filtered = projects.filter((p) => {
     const matchCategory = activeFilter === 'all' || p.category === activeFilter;
@@ -104,12 +123,12 @@ export default function Projects() {
   });
 
   const resetFilters = () => {
-    setActiveFilter('all');
+    handleCategoryChange('all');
     setSearchQuery('');
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]">
+    <div ref={pageRef} className="min-h-screen text-[var(--color-text)]">
       <SEO
         title="Projects"
         description="Explore the portfolio projects of Rizki Aditiya Ramadan: web development, Android apps, video production, and design projects at rizkiaditiyar.vercel.app."
@@ -118,7 +137,7 @@ export default function Projects() {
 
       {(fromCache || error) && !loading && (
         <div role="status" className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
+          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
             <span className="inline-flex items-center gap-2">
               <WifiOff size={14} className="text-[var(--color-accent-text)]" aria-hidden="true" />
               {error ? 'Backend unreachable. Could not refresh projects.' : 'Showing cached projects.'}
@@ -135,19 +154,24 @@ export default function Projects() {
         </div>
       )}
 
-      <section className="max-w-5xl mx-auto px-6 pt-10 pb-8 border-b border-[var(--color-border)]">
-        <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)] mb-2">
-          Archive
-        </p>
-        <h1 className="font-display uppercase text-5xl sm:text-6xl tracking-tight text-[var(--color-text)] mb-3">
-          PROJECTS
-        </h1>
-        <p className="text-sm sm:text-base text-[var(--color-muted)] max-w-2xl leading-relaxed">
-          Selected work across web development, Android applications, video production, and UI/UX design.
-        </p>
+      <section className="relative border-b border-[var(--color-border)]">
+        <div className="wf-lines hidden md:grid" aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className="wf-rv relative z-10 max-w-6xl mx-auto px-6 lg:px-10 pt-14 pb-12">
+          <p className="wf-label mb-4">
+            <b>01</b> Archive
+          </p>
+          <h1 className="wf-h2 text-[var(--color-text)] mb-4">
+            Projects.
+          </h1>
+          <p className="text-base text-[var(--color-muted)] max-w-[48ch] leading-relaxed">
+            Selected work across web development, Android applications, video production, and UI/UX design.
+          </p>
+        </div>
       </section>
 
-      <section className="max-w-5xl mx-auto px-6 py-10">
+      <section className="max-w-6xl mx-auto px-6 lg:px-10 py-10 lg:py-14">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
             {filterTabs.map((tab) => {
@@ -157,11 +181,11 @@ export default function Projects() {
                   key={tab.key}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setActiveFilter(tab.key)}
+                  onClick={() => handleCategoryChange(tab.key)}
                   className={`min-h-[44px] md:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                     active
-                      ? 'bg-[#4B5320] text-[#F4F5EA] border-[#4B5320]'
-                      : 'bg-[var(--color-surface)] text-[var(--color-muted)] border-[var(--color-border)] hover:text-[var(--color-text)]'
+                      ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border-[var(--color-accent)]'
+                      : 'bg-transparent text-[var(--color-muted)] border-[var(--color-border)] hover:text-[var(--color-text)] hover:border-current'
                   }`}
                 >
                   {tab.label}
@@ -176,7 +200,7 @@ export default function Projects() {
             </label>
             <Search
               size={15}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
+              className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--color-muted)] pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -185,13 +209,13 @@ export default function Projects() {
               placeholder="Search projects..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full min-h-[44px] md:min-h-[38px] pl-9 pr-4 py-2 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-muted)]"
+              className="w-full min-h-[44px] md:min-h-[38px] pl-10 pr-4 py-2 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-sm text-[var(--color-text)] placeholder-[var(--color-muted)]"
             />
           </div>
         </div>
 
-        <p className="text-xs text-[var(--color-muted)] mb-6">
-          Showing <span className="font-semibold text-[var(--color-text)]">{filtered.length}</span>{' '}
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--color-muted)] mb-6">
+          Showing <span className="text-[var(--color-text)]">{filtered.length}</span>{' '}
           project{filtered.length !== 1 ? 's' : ''}
         </p>
 
@@ -202,7 +226,7 @@ export default function Projects() {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="rounded-lg h-80 bg-[var(--color-surface)] border border-[var(--color-border)] animate-pulse"
+                  className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] h-80 animate-pulse"
                 />
               ))}
             </div>
@@ -223,11 +247,11 @@ export default function Projects() {
             </Motion.div>
           </AnimatePresence>
         ) : (
-          <div className="rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] p-12 text-center">
-            <h2 className="text-lg font-semibold text-[var(--color-text)] mb-2">
+          <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] p-12 text-center">
+            <h2 className="wf-serif text-2xl text-[var(--color-text)] mb-2">
               No projects found
             </h2>
-            <p className="text-sm text-[var(--color-muted)] mb-5">
+            <p className="text-sm text-[var(--color-muted)] mb-6">
               {error
                 ? 'Unable to load projects from the backend.'
                 : 'Try adjusting your category filter or search query.'}
@@ -236,7 +260,7 @@ export default function Projects() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="min-h-[44px] px-5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-xs font-semibold"
+                className="wf-pill-ink text-xs"
               >
                 Reset filters
               </button>
@@ -244,7 +268,7 @@ export default function Projects() {
               <button
                 type="button"
                 onClick={refetch}
-                className="min-h-[44px] px-5 py-2 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-xs font-semibold"
+                className="wf-pill-ink text-xs"
               >
                 Retry sync
               </button>
