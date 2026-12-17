@@ -45,33 +45,33 @@ const INIT_FORM = {
 
 function ThemeWrapper({ dark, children }) {
   const t = dark ? {
-    '--bg':        '#0f172a',
-    '--bg2':       '#1e293b',
-    '--bg3':       '#334155',
-    '--border':    '#334155',
-    '--border2':   '#475569',
-    '--text':      '#f1f5f9',
-    '--text2':     '#94a3b8',
-    '--text3':     '#64748b',
-    '--card':      '#1e293b',
-    '--input':     '#0f172a',
-    '--hover':     '#334155',
-    '--purple':    '#a78bfa',
-    '--purplebg':  '#2e1065',
+    '--bg':        '#141917',
+    '--bg2':       '#1D2421',
+    '--bg3':       '#232B28',
+    '--border':    'rgba(235, 231, 224, 0.14)',
+    '--border2':   'rgba(235, 231, 224, 0.28)',
+    '--text':      '#EBE7E0',
+    '--text2':     '#9BA6A0',
+    '--text3':     '#9BA6A0',
+    '--card':      '#1D2421',
+    '--input':     '#141917',
+    '--hover':     '#232B28',
+    '--purple':    '#D4AD4C',
+    '--purplebg':  'rgba(212, 173, 76, 0.14)',
   } : {
-    '--bg':        '#f8fafc',
-    '--bg2':       '#ffffff',
-    '--bg3':       '#f1f5f9',
-    '--border':    '#e2e8f0',
-    '--border2':   '#cbd5e1',
-    '--text':      '#0f172a',
-    '--text2':     '#64748b',
-    '--text3':     '#94a3b8',
-    '--card':      '#ffffff',
-    '--input':     '#ffffff',
-    '--hover':     '#f8fafc',
-    '--purple':    '#6c5ce7',
-    '--purplebg':  '#ede9fe',
+    '--bg':        '#EBE7E0',
+    '--bg2':       '#F5F2EC',
+    '--bg3':       '#E2DDD4',
+    '--border':    'rgba(35, 43, 40, 0.14)',
+    '--border2':   'rgba(35, 43, 40, 0.28)',
+    '--text':      '#232B28',
+    '--text2':     '#4A534E',
+    '--text3':     '#4A534E',
+    '--card':      '#F5F2EC',
+    '--input':     '#EBE7E0',
+    '--hover':     '#E2DDD4',
+    '--purple':    '#7C5D14',
+    '--purplebg':  'rgba(124, 93, 20, 0.12)',
   };
   return (
     <div style={t} className="transition-colors duration-300">
@@ -815,28 +815,30 @@ export default function ServicesAdmin() {
         className="min-h-screen transition-colors duration-300"
         style={{ background: 'var(--bg)' }}
       >
-        <div className="p-6 md:p-8 max-w-7xl mx-auto">
-
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="p-6 md:p-8 max-w-6xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b" style={{ borderColor: 'var(--border)' }}>
             <div>
+              <p className="wf-label mb-2">
+                <b>04</b> Offerings
+              </p>
               <h1
-                className="font-sora font-bold text-2xl"
+                className="wf-serif text-4xl"
                 style={{ color: 'var(--text)' }}
               >
-                Services
+                Services.
               </h1>
-              <p className="text-sm mt-0.5" style={{ color: 'var(--text2)' }}>
-                {loading ? '...' : `${services.length} layanan · ${totalVisible} aktif · ${totalFeatured} unggulan`}
+              <p className="text-sm mt-1" style={{ color: 'var(--text2)' }}>
+                {loading ? 'Memuat...' : `${services.length} layanan · ${totalVisible} aktif · ${totalFeatured} unggulan`}
               </p>
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-auto">
               <button
+                type="button"
                 onClick={() => { setEditTarget(null); setShowModal(true); }}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-white text-sm font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95"
-                style={{ background: '#6c5ce7' }}
+                className="wf-pill-ink"
               >
-                <Plus size={16} />
+                <Plus size={16} aria-hidden="true" />
                 Tambah Layanan
               </button>
             </div>

@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
-import { RefreshCw, Search, WifiOff } from 'lucide-react';
+import { Search } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
 import { useChReveal } from '../hooks/useReveal';
@@ -83,7 +83,6 @@ export default function Projects() {
     data: projects = [],
     loading,
     error,
-    fromCache,
     refetch,
   } = useApiCache('/projects', {
     initialValue: [],
@@ -134,25 +133,6 @@ export default function Projects() {
         description="Explore the portfolio projects of Rizki Aditiya Ramadan: web development, Android apps, video production, and design projects at rizkiaditiyar.vercel.app."
         path="/projects"
       />
-
-      {(fromCache || error) && !loading && (
-        <div role="status" className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5">
-          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-            <span className="inline-flex items-center gap-2">
-              <WifiOff size={14} className="text-[var(--color-accent-text)]" aria-hidden="true" />
-              {error ? 'Backend unreachable. Could not refresh projects.' : 'Showing cached projects.'}
-            </span>
-            <button
-              type="button"
-              onClick={refetch}
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-accent-text)] hover:underline"
-            >
-              <RefreshCw size={12} aria-hidden="true" />
-              Retry sync
-            </button>
-          </div>
-        </div>
-      )}
 
       <section className="relative border-b border-[var(--color-border)]">
         <div className="wf-lines hidden md:grid" aria-hidden="true">

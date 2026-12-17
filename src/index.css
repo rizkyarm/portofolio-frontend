@@ -486,5 +486,32 @@ main:focus {
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 244, 230, 0.24);
+  background: rgba(235, 231, 224, 0.24);
+}
+
+.font-sora {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.bg-brand-purple {
+  background-color: var(--color-accent);
+  color: var(--color-accent-fg);
+}
+
+.text-brand-purple {
+  color: var(--color-accent-text);
+}
+
+.bg-brand-navy {
+  background-color: #141917;
+  color: #EBE7E0;
+}
+
+.bg-brand-pale {
+  background-color: rgba(124, 93, 20, 0.12);
+}
+
+.text-brand-light {
+  color: #D4AD4C;
 }

@@ -48,13 +48,13 @@ function Toast({ toast, onClose, isDarkMode }) {
   if (!toast) return null;
   const isSuccess = toast.type === 'success';
   return (
-    <div className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-2xl shadow-xl text-white text-sm font-semibold transition-all ${isSuccess ? 'bg-green-500' : 'bg-red-500'}`}>
+    <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-5 py-3.5 rounded-full shadow-xl text-sm font-semibold transition-all bg-[#141917] text-[#EBE7E0] border border-[#D4AD4C]/40">
       {isSuccess
-        ? <CheckCircle size={16} />
-        : <AlertCircle size={16} />}
+        ? <CheckCircle size={16} className="text-[#D4AD4C]" aria-hidden="true" />
+        : <AlertCircle size={16} className="text-red-400" aria-hidden="true" />}
       {toast.message}
-      <button onClick={onClose} className="ml-2 opacity-70 hover:opacity-100">
-        <X size={14} />
+      <button type="button" onClick={onClose} aria-label="Tutup notifikasi" className="ml-2 opacity-70 hover:opacity-100">
+        <X size={14} aria-hidden="true" />
       </button>
     </div>
   );
@@ -286,56 +286,58 @@ export default function ProjectsAdmin() {
   );
 
   return (
-    <div className={`p-6 md:p-8 max-w-full mx-auto h-full ${isDarkMode ? 'bg-gray-900' : 'bg-white'}`}>
-
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div className="p-6 md:p-8 max-w-6xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-[var(--color-border)]">
         <div>
-          <h1 className={`font-sora font-bold text-2xl ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Projects</h1>
-          <p className={`text-sm ${isDarkMode ? 'text-gray-500' : 'text-gray-400'} mt-0.5`}>
-            {loading ? '...' : `${filtered.length} project ditemukan`}
+          <p className="wf-label mb-2">
+            <b>02</b> Archive
+          </p>
+          <h1 className="wf-serif text-4xl text-[var(--color-text)]">Projects.</h1>
+          <p className="text-sm text-[var(--color-muted)] mt-1">
+            {loading ? 'Memuat...' : `${filtered.length} project ditemukan`}
           </p>
         </div>
         <Link
           to="/admin/projects/create"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-purple text-white text-sm font-semibold rounded-xl hover:bg-purple-700 transition-colors self-start sm:self-auto"
+          className="wf-pill-ink self-start sm:self-auto"
         >
-          <Plus size={16} />
+          <Plus size={16} aria-hidden="true" />
           Tambah Project
         </Link>
       </div>
 
-      <div className={`rounded-2xl border p-4 mb-5 flex flex-col md:flex-row gap-3 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
-
-        
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 mb-5 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
-          <Search size={15} className={`absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none ${isDarkMode ? 'text-gray-600' : 'text-gray-400'}`} />
+          <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--color-muted)]" aria-hidden="true" />
           <input
             type="text"
             placeholder="Cari project atau teknologi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className={`w-full pl-10 pr-4 py-2.5 text-sm rounded-xl outline-none focus:ring-2 transition-all ${isDarkMode ? 'bg-gray-700 border border-gray-600 text-white placeholder-gray-500 focus:border-brand-purple focus:ring-brand-purple/20' : 'border border-gray-200 text-gray-900 placeholder-gray-400 focus:border-brand-purple focus:ring-brand-purple/10'}`}
+            className="w-full min-h-[44px] pl-10 pr-4 py-2.5 text-sm rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] placeholder-[var(--color-muted)]"
           />
           {search && (
             <button
+              type="button"
+              aria-label="Hapus pencarian"
               onClick={() => setSearch('')}
-              className={`absolute right-3 top-1/2 -translate-y-1/2 transition-colors ${isDarkMode ? 'text-gray-500 hover:text-gray-300' : 'text-gray-400 hover:text-gray-600'}`}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors"
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           )}
         </div>
 
-        
         <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.key}
+              type="button"
               onClick={() => setCatFilter(cat.key)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-4 min-h-[44px] rounded-full text-xs font-semibold whitespace-nowrap transition-colors border ${
                 catFilter === cat.key
-                  ? 'bg-brand-navy text-white border-brand-navy'
-                  : isDarkMode ? 'bg-gray-700 text-gray-300 border-gray-600 hover:border-gray-500' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'
+                  ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] border-[var(--color-accent)]'
+                  : 'bg-[var(--color-bg)] text-[var(--color-muted)] border-[var(--color-border)] hover:text-[var(--color-text)]'
               }`}
             >
               {cat.label}
@@ -343,19 +345,18 @@ export default function ProjectsAdmin() {
           ))}
         </div>
 
-        
         <select
           value={stsFilter}
           onChange={(e) => setStsFilter(e.target.value)}
-          className={`px-3.5 py-2.5 text-sm rounded-xl outline-none focus:border-brand-purple cursor-pointer transition-all ${isDarkMode ? 'bg-gray-700 border border-gray-600 text-gray-200 focus:ring-2 focus:ring-brand-purple/20' : 'border border-gray-200 bg-white text-gray-600 focus:border-brand-purple'}`}
+          className="px-4 min-h-[44px] text-sm rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-text)] cursor-pointer"
         >
-          {STATUSES.map(s => (
+          {STATUSES.map((s) => (
             <option key={s.key} value={s.key}>{s.label}</option>
           ))}
         </select>
       </div>
 
-      <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden">
 
         
         {(search || catFilter !== 'all' || stsFilter !== 'all') && (
@@ -574,8 +575,8 @@ export default function ProjectsAdmin() {
                       onClick={() => setPage(p)}
                       className={`w-8 h-8 flex items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
                         page === p
-                          ? 'bg-brand-purple text-white'
-                          : isDarkMode ? 'border border-gray-700 text-gray-400 hover:bg-gray-700' : 'border border-gray-200 text-gray-500 hover:bg-gray-50'
+                          ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]'
+                          : 'border border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'
                       }`}
                     >
                       {p}

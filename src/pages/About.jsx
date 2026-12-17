@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Mail, MapPin, RefreshCw, WifiOff } from 'lucide-react';
+import { Download, Mail, MapPin } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
 import { useChReveal } from '../hooks/useReveal';
@@ -54,9 +54,6 @@ export default function About() {
   const {
     data: profile = null,
     loading: profLoading,
-    error: profError,
-    fromCache: profCache,
-    refetch: refetchProfile,
   } = useApiCache('/profile', {
     transform: (res) => {
       const raw = res.data?.data || res.data;
@@ -78,16 +75,12 @@ export default function About() {
   const {
     data: skills = [],
     loading: skillLoading,
-    error: skillError,
-    fromCache: skillCache,
   } = useApiCache('/skills', { initialValue: [] });
 
   const [failedAvatarUrl, setFailedAvatarUrl] = useState('');
 
   const loading = profLoading || skillLoading;
   useChReveal(pageRef, `${loading}-${skills.length}`);
-  const offline = profCache || skillCache;
-  const hasError = Boolean(profError || skillError);
 
   const avatarUrl = profile?.avatar || '';
   const showAvatar = Boolean(avatarUrl) && failedAvatarUrl !== avatarUrl;
@@ -106,25 +99,6 @@ export default function About() {
         description="About Rizki Aditiya Ramadan: Creative Developer, Full-Stack Web Developer, Android Developer, and Digital Creator based in Indonesia."
         path="/about"
       />
-
-      {(offline || hasError) && !loading && (
-        <div role="status" className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-            <span className="inline-flex items-center gap-2">
-              <WifiOff size={14} className="text-[var(--color-accent-text)]" aria-hidden="true" />
-              {hasError ? 'Backend unreachable. Showing available profile data.' : 'Showing cached profile data.'}
-            </span>
-            <button
-              type="button"
-              onClick={refetchProfile}
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-accent-text)] hover:underline"
-            >
-              <RefreshCw size={12} aria-hidden="true" />
-              Retry sync
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Profile Hero */}
       <section className="relative border-b border-[var(--color-border)]">

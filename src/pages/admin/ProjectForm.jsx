@@ -23,10 +23,10 @@ const STATUSES = [
 
 function FormSection({ title, desc, children }) {
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100 dark:border-gray-800">
-        <h2 className="font-sora font-bold text-sm text-gray-900 dark:text-white">{title}</h2>
-        {desc && <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{desc}</p>}
+    <div className="bg-[var(--color-surface)] rounded-2xl border border-[var(--color-border)] overflow-hidden">
+      <div className="px-6 py-4 border-b border-[var(--color-border)]">
+        <h2 className="wf-serif text-lg text-[var(--color-text)]">{title}</h2>
+        {desc && <p className="text-xs text-[var(--color-muted)] mt-0.5">{desc}</p>}
       </div>
       <div className="p-6">{children}</div>
     </div>
@@ -37,16 +37,16 @@ function FormField({ label, required, error, hint, children }) {
   return (
     <div>
       <div className="flex items-center justify-between mb-1.5">
-        <label className="text-sm font-semibold text-gray-700 dark:text-gray-200">
+        <label className="text-xs font-bold uppercase tracking-[0.08em] text-[var(--color-text)]">
           {label}
-          {required && <span className="text-red-400 ml-0.5">*</span>}
+          {required && <span className="text-red-500 ml-0.5">*</span>}
         </label>
-        {hint && <span className="text-xs text-gray-400 dark:text-gray-500">{hint}</span>}
+        {hint && <span className="text-xs text-[var(--color-muted)]">{hint}</span>}
       </div>
       {children}
       {error && (
-        <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
-          <AlertCircle size={11} />
+        <p role="alert" className="text-red-600 dark:text-red-400 text-xs mt-1.5 flex items-center gap-1">
+          <AlertCircle size={11} aria-hidden="true" />
           {error}
         </p>
       )}
@@ -55,12 +55,11 @@ function FormField({ label, required, error, hint, children }) {
 }
 
 const inputClass =
-  'w-full px-4 py-2.5 rounded-xl border text-sm text-gray-800 dark:text-gray-100 ' +
-  'placeholder-gray-400 dark:placeholder-gray-500 bg-white dark:bg-gray-800 outline-none transition-all ' +
-  'focus:border-brand-purple focus:ring-2 focus:ring-brand-purple/10 dark:focus:ring-brand-purple/20';
+  'w-full min-h-[44px] px-4 py-2.5 rounded-xl border text-sm text-[var(--color-text)] ' +
+  'placeholder-[var(--color-muted)] bg-[var(--color-bg)] transition-colors';
 
-const inputError = 'border-red-300 ring-2 ring-red-100 dark:ring-red-900/30';
-const inputNormal = 'border-gray-200 dark:border-gray-700';
+const inputError = 'border-red-500';
+const inputNormal = 'border-[var(--color-border)]';
 
 function TagInput({ tags, onChange, placeholder }) {
   const [input, setInput] = useState('');
@@ -533,18 +532,19 @@ export default function ProjectForm() {
   return (
     <div className="p-6 md:p-8 max-w-4xl mx-auto">
 
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex items-center gap-4 mb-6 pb-5 border-b border-[var(--color-border)]">
         <Link
           to="/admin/projects"
-          className="w-9 h-9 flex items-center justify-center rounded-xl border border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+          aria-label="Kembali ke daftar projects"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] hover:border-current transition-colors"
         >
-          <ArrowLeft size={16} />
+          <ArrowLeft size={16} aria-hidden="true" />
         </Link>
         <div>
-          <h1 className="font-sora font-bold text-xl text-gray-900 dark:text-white">
-            {isEdit ? 'Edit Project' : 'Tambah Project Baru'}
+          <h1 className="wf-serif text-3xl text-[var(--color-text)]">
+            {isEdit ? 'Edit Project.' : 'Tambah Project Baru.'}
           </h1>
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
+          <p className="text-xs text-[var(--color-muted)] mt-0.5">
             {isEdit ? `Mengedit: ${form.title || '...'}` : 'Isi form di bawah untuk menambahkan project baru'}
           </p>
         </div>
@@ -552,23 +552,24 @@ export default function ProjectForm() {
           <Link
             to={`/projects/${id}`}
             target="_blank"
-            className="ml-auto flex items-center gap-1.5 px-3.5 py-2 border border-gray-200 dark:border-gray-700 text-xs font-semibold text-gray-500 dark:text-gray-400 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+            className="ml-auto wf-pill-line text-xs min-h-[38px] px-4"
           >
-            <Eye size={13} />
+            <Eye size={13} aria-hidden="true" />
             Preview
           </Link>
         )}
       </div>
 
-      <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 p-1 rounded-xl mb-6 overflow-x-auto scrollbar-none">
+      <div className="flex gap-1.5 bg-[var(--color-surface)] border border-[var(--color-border)] p-1 rounded-full mb-6 overflow-x-auto scrollbar-none">
         {TABS.map(tab => (
           <button
+            type="button"
             key={tab.key}
             onClick={() => setActiveTab(tab.key)}
-            className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-xs font-semibold whitespace-nowrap transition-all min-w-fit ${
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-colors min-w-fit ${
               activeTab === tab.key
-                ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
+                ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]'
+                : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
             }`}
           >
             {tab.label}

@@ -57,9 +57,9 @@ function AvatarUpload({ preview, onChange, name }) {
       <div className="relative group cursor-pointer" onClick={() => ref.current?.click()}>
         {preview ? (
           <img src={preview} alt="Avatar"
-            className="w-28 h-28 rounded-3xl object-cover border-4 border-purple-500" />
+            className="w-28 h-28 rounded-3xl object-cover border-2 border-[var(--color-accent-text)]" />
         ) : (
-          <div className="w-28 h-28 rounded-3xl flex items-center justify-center font-sora font-bold text-3xl text-white border-4 border-purple-500 bg-gradient-to-br from-purple-600 to-indigo-400">
+          <div className="w-28 h-28 rounded-3xl flex items-center justify-center wf-serif text-3xl text-[var(--color-accent-fg)] border-2 border-[var(--color-accent-text)] bg-[var(--color-accent)]">
             {initials}
           </div>
         )}
@@ -80,15 +80,13 @@ function AvatarUpload({ preview, onChange, name }) {
 }
 
 function Section({ title, desc, children }) {
-  const { isDarkMode } = useDarkMode();
   return (
-    <div className={`rounded-2xl border overflow-hidden transition-all hover:shadow-md 
-      ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
-      <div className={`px-6 py-4 border-b ${isDarkMode ? 'border-slate-700' : 'border-slate-200'}`}>
-        <h2 className={`font-sora font-bold text-sm ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden">
+      <div className="px-6 py-4 border-b border-[var(--color-border)]">
+        <h2 className="wf-serif text-lg text-[var(--color-text)]">
           {title}
         </h2>
-        {desc && <p className={`text-xs mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{desc}</p>}
+        {desc && <p className="text-xs mt-0.5 text-[var(--color-muted)]">{desc}</p>}
       </div>
       <div className="p-6">{children}</div>
     </div>
@@ -132,10 +130,10 @@ const SOCIALS = [
 ];
 
 const TABS = [
-  { key: 'personal', label: '👤 Personal' },
-  { key: 'socials',  label: '🔗 Sosial' },
-  { key: 'stats',    label: '📊 Stats' },
-  { key: 'account',  label: '🔒 Akun' },
+  { key: 'personal', label: 'Personal' },
+  { key: 'socials',  label: 'Sosial' },
+  { key: 'stats',    label: 'Stats' },
+  { key: 'account',  label: 'Akun' },
 ];
 
 const INIT = {
@@ -273,38 +271,39 @@ export default function ProfileAdmin() {
   };
 
   if (loading) return (
-    <div className={`flex items-center justify-center min-h-screen ${isDarkMode ? 'bg-slate-900' : 'bg-slate-50'}`}>
+    <div className="flex items-center justify-center min-h-screen bg-[var(--color-bg)]">
       <div className="flex flex-col items-center gap-3">
-        <Loader size={24} className="animate-spin text-purple-500" />
-        <p className={`text-sm ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>Memuat profil...</p>
+        <Loader size={24} className="animate-spin text-[var(--color-accent-text)]" aria-hidden="true" />
+        <p className="text-sm text-[var(--color-muted)]">Memuat profil...</p>
       </div>
     </div>
   );
 
   return (
-    <div className={`p-6 md:p-8 max-w-full mx-auto min-h-screen transition-colors duration-300 ${isDarkMode ? 'bg-slate-900' : 'bg-slate-50'}`}>
+    <div className="p-6 md:p-8 max-w-full mx-auto min-h-screen bg-[var(--color-bg)] transition-colors duration-300">
       <div className="max-w-5xl mx-auto">
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-[var(--color-border)]">
           <div>
-            <h1 className={`font-sora font-bold text-2xl ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
-              Profile Settings
+            <p className="wf-label mb-2">
+              <b>05</b> Account
+            </p>
+            <h1 className="wf-serif text-4xl text-[var(--color-text)]">
+              Profile Settings.
             </h1>
-            <p className={`text-sm mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+            <p className="text-sm mt-1 text-[var(--color-muted)]">
               Kelola informasi profil yang tampil di website
             </p>
           </div>
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <button onClick={() => toggleDarkMode && toggleDarkMode()}
-              className={`w-9 h-9 flex items-center justify-center rounded-xl border transition-all hover:scale-105
-              ${isDarkMode ? 'border-slate-700 text-slate-400 bg-slate-800' : 'border-slate-200 text-slate-500 bg-white'}`}>
-              {isDarkMode ? <Sun size={15} /> : <Moon size={15} />}
-            </button>
-            <button onClick={handleSave} disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-purple-600 text-white text-sm font-semibold rounded-xl transition-all hover:opacity-90 active:scale-95 disabled:opacity-60">
+            <button
+              type="button"
+              onClick={handleSave}
+              disabled={saving}
+              className="wf-pill-ink disabled:opacity-60"
+            >
               {saving
-                ? <><Loader size={15} className="animate-spin" />Menyimpan...</>
-                : <><Save size={15} />Simpan Profil</>}
+                ? <><Loader size={15} className="animate-spin" aria-hidden="true" />Menyimpan...</>
+                : <><Save size={15} aria-hidden="true" />Simpan Profil</>}
             </button>
           </div>
         </div>
@@ -314,56 +313,50 @@ export default function ProfileAdmin() {
           
           <div className="flex flex-col gap-5">
             
-            <div className={`rounded-2xl border p-6 text-center ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6 text-center">
               <AvatarUpload
                 preview={avatarPreview}
                 onChange={(file, url) => { setAvatar(file); setAvatarPreview(url); }}
                 name={form.name}
               />
               <div className="mt-4">
-                <div className={`font-sora font-bold text-sm ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                <div className="wf-serif text-lg text-[var(--color-text)]">
                   {form.name || 'Nama Admin'}
                 </div>
-                <div className={`text-xs mt-0.5 ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>
+                <div className="text-xs mt-0.5 text-[var(--color-muted)]">
                   {form.tagline || 'Tagline belum diset'}
                 </div>
               </div>
 
-              
               <div className="grid grid-cols-2 gap-2 mt-4">
                 {[
                   { label: 'Projects', val: form.stats.projects },
                   { label: 'Clients',  val: form.stats.clients },
                 ].map(s => (
-                  <div key={s.label} className={`rounded-xl p-2 ${isDarkMode ? 'bg-slate-700' : 'bg-slate-100'}`}>
-                    <div className={`font-sora font-bold text-lg ${isDarkMode ? 'text-slate-100' : 'text-slate-900'}`}>
+                  <div key={s.label} className="rounded-xl p-2 bg-[var(--color-bg)] border border-[var(--color-border)]">
+                    <div className="wf-serif text-xl text-[var(--color-text)]">
                       {s.val}
                     </div>
-                    <div className={`text-xs ${isDarkMode ? 'text-slate-400' : 'text-slate-500'}`}>{s.label}</div>
+                    <div className="text-xs text-[var(--color-muted)]">{s.label}</div>
                   </div>
                 ))}
               </div>
-
-              
-              <div className={`mt-4 flex items-center justify-center gap-2 text-xs font-semibold text-emerald-500 py-2 px-3 rounded-xl 
-                ${isDarkMode ? 'bg-emerald-900/20' : 'bg-emerald-50'}`}>
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full" />
-                Available for work
-              </div>
             </div>
 
-            
-            <div className={`rounded-2xl border overflow-hidden ${isDarkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'}`}>
-              {TABS.map((tab, i) => {
+            <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] overflow-hidden">
+              {TABS.map((tab) => {
                 const isActive = activeTab === tab.key;
                 return (
-                  <button key={tab.key} onClick={() => setActiveTab(tab.key)}
-                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-left transition-colors border-b last:border-0
-                    ${isDarkMode ? 'border-slate-700' : 'border-slate-100'}
-                    ${isActive 
-                      ? (isDarkMode ? 'bg-purple-900/30 text-purple-400 font-semibold' : 'bg-purple-50 text-purple-600 font-semibold')
-                      : (isDarkMode ? 'text-slate-400 hover:bg-slate-700' : 'text-slate-500 hover:bg-slate-50')
-                    }`}>
+                  <button
+                    type="button"
+                    key={tab.key}
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`w-full flex items-center gap-3 px-4 min-h-[44px] text-sm text-left transition-colors border-b last:border-0 border-[var(--color-border)] ${
+                      isActive
+                        ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)] font-semibold'
+                        : 'text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-bg)]/50 font-medium'
+                    }`}
+                  >
                     {tab.label}
                   </button>
                 );

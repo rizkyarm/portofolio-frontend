@@ -3,12 +3,12 @@ import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, FolderOpen, Wrench, Star,
   MessageSquare, User, LogOut, Menu, X,
-  Bell, ChevronRight, ExternalLink, Settings,
+  ChevronRight, ExternalLink, Settings,
   ChevronDown, Moon, Sun,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useDarkMode } from '../context/DarkModeContext';
-import MessagesAdmin from '../pages/admin/MessagesAdmin';
+import PageTransition from '../components/animations/PageTransition';
 
 const navGroups = [
   {
@@ -34,7 +34,7 @@ const navGroups = [
   },
 ];
 
-function NavItem({ item, unreadCount, collapsed, onClick, isDarkMode }) {
+function NavItem({ item, collapsed, onClick }) {
   const { pathname } = useLocation();
   const isActive = item.exact
     ? pathname === item.path
@@ -44,34 +44,23 @@ function NavItem({ item, unreadCount, collapsed, onClick, isDarkMode }) {
     <Link
       to={item.path}
       onClick={onClick}
+      aria-current={isActive ? 'page' : undefined}
+      aria-label={collapsed ? item.label : undefined}
       title={collapsed ? item.label : undefined}
-      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all group relative ${isActive
-          ? 'bg-green-900 text-white shadow-sm shadow-brand-purple/30'
-          : `${isDarkMode ? 'text-gray-400 hover:bg-gray-800 hover:text-gray-200' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`
-        }`}
+      className={`flex items-center gap-3 px-3 min-h-[44px] rounded-xl text-sm font-medium transition-colors relative ${
+        isActive
+          ? 'bg-[#EBE7E0] text-[#141917] font-semibold'
+          : 'text-[#EBE7E0]/70 hover:bg-white/10 hover:text-[#EBE7E0]'
+      }`}
     >
-      <item.icon size={17} className="flex-shrink-0" />
-      {!collapsed && (
-        <>
-          <span className="flex-1 truncate">{item.label}</span>
-          {item.badge && unreadCount > 0 && (
-            <span className="bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-5 text-center">
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
-          )}
-        </>
+      {isActive && (
+        <span
+          aria-hidden="true"
+          className="absolute left-1 top-2.5 bottom-2.5 w-1 rounded-full bg-[#7C5D14]"
+        />
       )}
-      {collapsed && (
-        <div className={`absolute left-full ml-3 px-2.5 py-1.5 ${isDarkMode ? 'bg-gray-800 text-gray-100' : 'bg-gray-900 text-white'} text-xs font-medium rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50`}>
-          {item.label}
-          {item.badge && unreadCount > 0 && (
-            <span className="ml-1.5 bg-red-500 text-white text-xs px-1 rounded-full">
-              {unreadCount}
-            </span>
-          )}
-          <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent" style={{ borderRightColor: isDarkMode ? '#1f2937' : '#111827' }} />
-        </div>
-      )}
+      <item.icon size={17} className="flex-shrink-0 ml-1" aria-hidden="true" />
+      {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
     </Link>
   );
 }
@@ -83,13 +72,28 @@ export default function AdminLayout() {
   const { pathname } = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [unread, setUnread] = useState(3);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const userMenuRef = useRef(null);
+  const mobileMenuBtnRef = useRef(null);
+  const mainRef = useRef(null);
 
   useEffect(() => {
-    setMobileOpen(false);
+    mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [pathname]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (mobileOpen) {
+          setMobileOpen(false);
+          mobileMenuBtnRef.current?.focus();
+        }
+        if (showUserMenu) setShowUserMenu(false);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen, showUserMenu]);
 
   useEffect(() => {
     function handleClick(e) {
@@ -116,70 +120,80 @@ export default function AdminLayout() {
     return 'Admin';
   })();
 
-  const sidebarW = collapsed ? 'w-16' : 'w-56';
+  const sidebarW = collapsed ? 'w-[72px]' : 'w-60';
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 flex">
-
+    <div className="wf h-screen overflow-hidden bg-[var(--color-bg)] text-[var(--color-text)] flex">
+      <svg className="wf-sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-arrow" viewBox="0 0 20 20">
+          <path d="M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5" />
+        </symbol>
+        <symbol id="i-arrow-ne" viewBox="0 0 20 20">
+          <path d="M5.5 14.5l9-9M7.5 5.5h7v7" />
+        </symbol>
+      </svg>
       {mobileOpen && (
         <div
+          aria-hidden="true"
           className="fixed inset-0 bg-black/50 z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 h-full z-50 flex flex-col ${isDarkMode ? 'bg-gray-900 border-gray-800' : 'bg-brand-navy'} transition-all duration-300
+        aria-label="Admin sidebar"
+        className={`fixed top-0 left-0 h-full z-50 flex flex-col bg-[#141917] text-[#EBE7E0] border-r border-white/10 transition-all duration-300
           ${sidebarW}
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
           lg:translate-x-0 lg:static lg:z-auto`}
       >
-        <div className={`flex items-center h-16 px-4 border-b ${isDarkMode ? 'border-gray-800' : 'border-white/5'} flex-shrink-0 ${collapsed ? 'justify-center' : 'justify-between'}`}>
+        <div className={`flex items-center h-16 px-4 border-b border-white/10 flex-shrink-0 ${collapsed ? 'justify-center' : 'justify-between'}`}>
           {!collapsed && (
-            <Link to="/" className="font-sora font-bold text-base">
-              <span className="text-green-300">My</span>
-              <span className="text-white"> Admin</span>
-            </Link>
-          )}
-          {collapsed && (
-            <Link to="/" className="font-sora font-bold text-green-300 text-lg">
-              My
+            <Link to="/" className="wf-serif text-xl text-[#EBE7E0]">
+              Rizki <span className="text-[#D4AD4C]">Admin</span>
             </Link>
           )}
           <button
+            type="button"
             onClick={() => setCollapsed(!collapsed)}
-            className={`hidden lg:flex w-7 h-7 rounded-lg ${isDarkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-white/5 hover:bg-white/10'} items-center justify-center ${isDarkMode ? 'text-gray-400 hover:text-gray-200' : 'text-slate-400 hover:text-white'} transition-colors flex-shrink-0`}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="hidden lg:flex w-8 h-8 rounded-lg bg-white/10 hover:bg-white/15 items-center justify-center text-[#EBE7E0] transition-colors flex-shrink-0"
           >
             <ChevronRight
               size={14}
+              aria-hidden="true"
               className={`transition-transform duration-300 ${collapsed ? '' : 'rotate-180'}`}
             />
           </button>
           <button
-            onClick={() => setMobileOpen(false)}
-            className={`lg:hidden w-7 h-7 flex items-center justify-center ${isDarkMode ? 'text-gray-400' : 'text-slate-400'}`}
+            type="button"
+            onClick={() => {
+              setMobileOpen(false);
+              mobileMenuBtnRef.current?.focus();
+            }}
+            aria-label="Close navigation menu"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center text-[#EBE7E0]/80 hover:text-[#EBE7E0]"
           >
-            <X size={16} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden py-4 px-2 flex flex-col gap-5">
+        <nav aria-label="Admin navigation" className="flex-1 overflow-y-auto overflow-x-hidden py-5 px-2.5 flex flex-col gap-6">
           {navGroups.map((group) => (
             <div key={group.label}>
               {!collapsed && (
-                <div className={`text-xs font-semibold ${isDarkMode ? 'text-gray-500' : 'text-slate-600'} uppercase tracking-widest px-3 mb-1.5`}>
+                <div className="text-[11px] font-bold text-[#D4AD4C] uppercase tracking-[0.14em] px-3 mb-2">
                   {group.label}
                 </div>
               )}
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1">
                 {group.items.map((item) => (
                   <NavItem
                     key={item.path}
                     item={item}
-                    unreadCount={unread}
                     collapsed={collapsed}
                     onClick={() => setMobileOpen(false)}
-                    isDarkMode={isDarkMode}
                   />
                 ))}
               </div>
@@ -187,62 +201,67 @@ export default function AdminLayout() {
           ))}
         </nav>
 
-        <div className={`mt-auto border-t ${isDarkMode ? 'border-gray-800' : 'border-white/5'} p-2 flex-shrink-0`}>
+        <div className="mt-auto border-t border-white/10 p-2.5 flex-shrink-0">
           {!collapsed ? (
             <div ref={userMenuRef} className="relative">
               <button
+                type="button"
+                aria-expanded={showUserMenu}
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl ${isDarkMode ? 'hover:bg-gray-800' : 'hover:bg-white/5'} transition-colors group`}
+                className="w-full flex items-center gap-3 px-3 min-h-[44px] rounded-xl hover:bg-white/10 transition-colors"
               >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-purple to-brand-light flex items-center justify-center font-sora font-bold text-white text-xs flex-shrink-0">
+                <div className="w-8 h-8 rounded-full bg-[#D4AD4C] flex items-center justify-center wf-serif text-[#141917] text-sm flex-shrink-0">
                   {user?.name?.charAt(0).toUpperCase() || 'A'}
                 </div>
                 <div className="flex-1 min-w-0 text-left">
-                  <div className="text-white text-xs font-semibold truncate">
+                  <div className="text-[#EBE7E0] text-xs font-semibold truncate">
                     {user?.name || 'Admin'}
                   </div>
-                  <div className="text-slate-500 text-xs truncate">
+                  <div className="text-[#9BA6A0] text-[11px] truncate">
                     {user?.email || ''}
                   </div>
                 </div>
                 <ChevronDown
                   size={13}
-                  className={`${isDarkMode ? 'text-gray-500' : 'text-slate-500'} transition-transform ${showUserMenu ? 'rotate-180' : ''}`}
+                  aria-hidden="true"
+                  className={`text-[#9BA6A0] transition-transform ${showUserMenu ? 'rotate-180' : ''}`}
                 />
               </button>
 
               {showUserMenu && (
-                <div className={`absolute bottom-full left-0 right-0 mb-1 ${isDarkMode ? 'bg-gray-700 border-gray-600' : 'bg-slate-800 border-white/10'} rounded-xl border overflow-hidden shadow-xl`}>
+                <div className="absolute bottom-full left-0 right-0 mb-2 bg-[#1D2421] border border-white/15 rounded-xl overflow-hidden shadow-xl">
                   <Link
                     to="/admin/profile"
-                    className={`flex items-center gap-2.5 px-4 py-2.5 ${isDarkMode ? 'text-gray-300 hover:bg-gray-600 hover:text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'} text-xs font-medium transition-colors`}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[#EBE7E0] hover:bg-white/10 text-xs font-medium transition-colors"
                     onClick={() => setShowUserMenu(false)}
                   >
-                    <Settings size={13} />
+                    <Settings size={13} aria-hidden="true" />
                     Profile Settings
                   </Link>
                   <Link
                     to="/"
                     target="_blank"
-                    className={`flex items-center gap-2.5 px-4 py-2.5 ${isDarkMode ? 'text-gray-300 hover:bg-gray-600 hover:text-white' : 'text-slate-300 hover:bg-white/5 hover:text-white'} text-xs font-medium transition-colors`}
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-[#EBE7E0] hover:bg-white/10 text-xs font-medium transition-colors"
                     onClick={() => setShowUserMenu(false)}
                   >
-                    <ExternalLink size={13} />
+                    <ExternalLink size={13} aria-hidden="true" />
                     View Live Site
                   </Link>
                   <button
+                    type="button"
                     onClick={toggleDarkMode}
-                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 ${isDarkMode ? 'text-yellow-400 hover:bg-yellow-500/10' : 'text-yellow-500 hover:bg-yellow-500/10'} text-xs font-medium transition-colors`}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[#D4AD4C] hover:bg-white/10 text-xs font-medium transition-colors"
                   >
-                    {isDarkMode ? <Sun size={13} /> : <Moon size={13} />}
+                    {isDarkMode ? <Sun size={13} aria-hidden="true" /> : <Moon size={13} aria-hidden="true" />}
                     {isDarkMode ? 'Light Mode' : 'Dark Mode'}
                   </button>
-                  <div className={`border-t ${isDarkMode ? 'border-gray-600' : 'border-white/5'}`} />
+                  <div className="border-t border-white/10" />
                   <button
+                    type="button"
                     onClick={handleLogout}
-                    className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-red-400 ${isDarkMode ? 'hover:bg-red-500/20' : 'hover:bg-red-500/10'} text-xs font-medium transition-colors`}
+                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-red-400 hover:bg-red-500/15 text-xs font-medium transition-colors"
                   >
-                    <LogOut size={13} />
+                    <LogOut size={13} aria-hidden="true" />
                     Logout
                   </button>
                 </div>
@@ -250,61 +269,72 @@ export default function AdminLayout() {
             </div>
           ) : (
             <button
+              type="button"
               onClick={handleLogout}
+              aria-label="Logout"
               title="Logout"
-              className="w-full flex justify-center py-2.5 text-slate-500 hover:text-red-400 transition-colors"
+              className="w-full min-h-[44px] flex items-center justify-center text-[#9BA6A0] hover:text-red-400 transition-colors"
             >
-              <LogOut size={16} />
+              <LogOut size={16} aria-hidden="true" />
             </button>
           )}
         </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-
-        <header className={`h-16 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'} border-b flex items-center px-4 md:px-6 gap-4 flex-shrink-0 z-30`}>
-
+        <header className="h-16 bg-[var(--color-surface)] border-b border-[var(--color-border)] flex items-center px-4 md:px-6 gap-4 flex-shrink-0 z-30">
           <button
+            ref={mobileMenuBtnRef}
+            type="button"
+            aria-label="Open navigation menu"
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
-            className={`lg:hidden w-9 h-9 flex items-center justify-center rounded-xl ${isDarkMode ? 'text-gray-400 hover:bg-gray-700' : 'text-gray-400 hover:bg-gray-50'} transition-colors`}
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-[var(--color-text)] hover:bg-[var(--color-bg)] transition-colors"
           >
-            <Menu size={20} />
+            <Menu size={20} aria-hidden="true" />
           </button>
 
           <div className="flex items-center gap-2 text-sm">
-            <span className={`hidden sm:inline ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>Admin</span>
-            <span className={`hidden sm:inline ${isDarkMode ? 'text-gray-600' : 'text-gray-300'}`}>/</span>
-            <span className={`font-semibold ${isDarkMode ? 'text-gray-200' : 'text-gray-900'}`}>{pageTitle}</span>
+            <span className="hidden sm:inline text-[var(--color-muted)]">Admin</span>
+            <span className="hidden sm:inline text-[var(--color-border-strong)]">/</span>
+            <span className="wf-serif text-xl text-[var(--color-text)]">{pageTitle}</span>
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="min-w-[44px] min-h-[38px] px-3 inline-flex items-center justify-center gap-1.5 rounded-full border border-[var(--color-border-strong)] text-xs font-semibold text-[var(--color-text)] hover:border-current transition-colors"
+            >
+              {isDarkMode ? <Sun size={13} aria-hidden="true" /> : <Moon size={13} aria-hidden="true" />}
+              <span className="hidden sm:inline">{isDarkMode ? 'Day' : 'Night'}</span>
+            </button>
 
             <a
               href="/"
               target="_blank"
-              className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold ${isDarkMode ? 'text-gray-400 hover:text-gray-200 border-gray-700 hover:border-gray-600' : 'text-gray-500 hover:text-gray-900 border-gray-200 hover:border-gray-300'} border rounded-lg transition-all`}
+              rel="noreferrer"
+              className="hidden md:inline-flex items-center gap-1.5 px-4 py-1.5 min-h-[38px] text-xs font-semibold text-[var(--color-text)] border border-[var(--color-border-strong)] rounded-full hover:border-current transition-colors"
             >
-              <ExternalLink size={12} />
+              <ExternalLink size={12} aria-hidden="true" />
               View Site
             </a>
 
-            <button className={`relative w-9 h-9 flex items-center justify-center rounded-xl ${isDarkMode ? 'text-gray-400 hover:bg-gray-700 hover:text-gray-200' : 'text-gray-400 hover:bg-gray-50 hover:text-gray-700'} transition-colors`}>
-              <Bell size={17} />
-              {unread > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
-              )}
-            </button>
-
-            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-purple to-brand-light flex items-center justify-center font-sora font-bold text-white text-xs cursor-pointer">
+            <div
+              aria-hidden="true"
+              className="w-9 h-9 rounded-full bg-[var(--color-accent)] flex items-center justify-center wf-serif text-[var(--color-accent-fg)] text-sm"
+            >
               {user?.name?.charAt(0).toUpperCase() || 'A'}
             </div>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto">
-          <Outlet />
+        <main ref={mainRef} className="flex-1 overflow-y-auto bg-[var(--color-bg)]">
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
-
       </div>
     </div>
   );

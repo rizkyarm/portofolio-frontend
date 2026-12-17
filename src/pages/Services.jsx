@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle, RefreshCw, WifiOff } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
 import { useChReveal } from '../hooks/useReveal';
@@ -34,7 +34,6 @@ export default function Services() {
     data: services = [],
     loading,
     error,
-    fromCache,
     refetch,
   } = useApiCache('/services', { initialValue: [] });
 
@@ -47,25 +46,6 @@ export default function Services() {
         description="Professional services by Rizki Aditiya Ramadan: web development, mobile app development, video production, and graphic design. Visit rizkiaditiyar.vercel.app."
         path="/services"
       />
-
-      {(fromCache || error) && !loading && (
-        <div role="status" className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-            <span className="inline-flex items-center gap-2">
-              <WifiOff size={14} className="text-[var(--color-accent-text)]" aria-hidden="true" />
-              {error ? 'Backend unreachable. Could not load latest services.' : 'Showing cached services.'}
-            </span>
-            <button
-              type="button"
-              onClick={refetch}
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-accent-text)] hover:underline"
-            >
-              <RefreshCw size={12} aria-hidden="true" />
-              Retry sync
-            </button>
-          </div>
-        </div>
-      )}
 
       <section className="relative border-b border-[var(--color-border)]">
         <div className="wf-lines hidden md:grid" aria-hidden="true">

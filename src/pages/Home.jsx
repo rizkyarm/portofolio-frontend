@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, RefreshCw, WifiOff } from 'lucide-react';
+import { Download } from 'lucide-react';
 import SEO from '../components/shared/SEO';
 import useApiCache from '../hooks/useApiCache';
 import { useChReveal } from '../hooks/useReveal';
@@ -64,7 +64,6 @@ export default function Home() {
     data: projects = [],
     loading: projLoading,
     error: projError,
-    fromCache: projCache,
     refetch: refetchProjects,
   } = useApiCache('/projects', {
     initialValue: [],
@@ -80,19 +79,15 @@ export default function Home() {
   const {
     data: skills = [],
     loading: skillLoading,
-    fromCache: skillCache,
   } = useApiCache('/skills', { initialValue: [] });
 
   const {
     data: services = [],
     loading: svcLoading,
-    fromCache: svcCache,
   } = useApiCache('/services', { initialValue: [] });
 
   const {
     data: profile,
-    loading: profLoading,
-    fromCache: profCache,
   } = useApiCache('/profile', {
     transform: (res) => {
       const raw = res.data?.data || res.data;
@@ -202,10 +197,6 @@ export default function Home() {
     };
   }, [prefersReducedMotion]);
 
-  const loading = projLoading || skillLoading || svcLoading || profLoading;
-  const offline = projCache || skillCache || svcCache || profCache;
-  const allOffline = offline && !loading;
-
   const featuredProjects = projects.slice(0, 3);
   const avatarUrl = profile?.avatar || '';
   const showAvatarImage = Boolean(avatarUrl) && failedAvatarUrl !== avatarUrl;
@@ -221,30 +212,6 @@ export default function Home() {
         description="Portfolio of Rizki Aditiya Ramadan: Creative Developer and Digital Creator at rizkiaditiyar.vercel.app. Specializing in Web Development, Android Apps, Video Production, and UI/UX Design."
         path="/"
       />
-
-      {(allOffline || projError) && (
-        <div
-          role="status"
-          className="border-b border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-2.5"
-        >
-          <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--color-muted)]">
-            <span className="inline-flex items-center gap-2">
-              <WifiOff size={14} className="text-[var(--color-accent-text)]" aria-hidden="true" />
-              {projError
-                ? 'Backend unreachable. Showing available fallback layout.'
-                : 'Showing cached data while offline.'}
-            </span>
-            <button
-              type="button"
-              onClick={refetchProjects}
-              className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-accent-text)] hover:underline"
-            >
-              <RefreshCw size={12} aria-hidden="true" />
-              Retry sync
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* 1. Scroll Story Hero */}
       <section ref={storyRef} className="wf-cp" aria-labelledby="cp-title">
