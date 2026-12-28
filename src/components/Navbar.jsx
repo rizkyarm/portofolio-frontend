@@ -10,6 +10,8 @@ const navLinks = [
   { label: 'Contact', path: '/contact', icon: ContactIcon },
 ];
 
+const desktopLinks = navLinks.slice(0, 4);
+
 function HomeIcon({ active }) {
   return (
     <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 2 : 1.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -62,8 +64,8 @@ function ThemeToggle({ isDarkMode, onToggle, compact = false }) {
     <button
       type="button"
       onClick={onToggle}
-      className={`inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-text)] hover:border-[var(--color-border-strong)] transition-colors ${
-        compact ? 'min-w-[44px] min-h-[44px]' : 'h-[34px] px-3 text-xs font-semibold'
+      className={`inline-flex items-center justify-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)]/80 text-[var(--color-text)] hover:border-current transition-colors ${
+        compact ? 'min-w-[44px] min-h-[44px]' : 'min-h-[44px] px-4 text-xs font-semibold'
       }`}
       aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
       title={isDarkMode ? 'Light Mode' : 'Dark Mode'}
@@ -99,7 +101,7 @@ function ThemeToggle({ isDarkMode, onToggle, compact = false }) {
           <circle cx="12" cy="12" r="5" />
         </Motion.svg>
       )}
-      {!compact && <span>{isDarkMode ? 'Dark' : 'Light'}</span>}
+      {!compact && <span>{isDarkMode ? 'Night' : 'Day'}</span>}
     </button>
   );
 }
@@ -107,46 +109,52 @@ function ThemeToggle({ isDarkMode, onToggle, compact = false }) {
 export default function Navbar() {
   const { pathname } = useLocation();
   const { isDarkMode, toggleDarkMode } = useDarkMode();
+  const isContactActive = pathname === '/contact' || pathname.startsWith('/contact');
 
   return (
     <>
-      <header className="hidden md:block fixed top-4 left-0 right-0 z-50 px-6">
-        <div className="max-w-4xl mx-auto flex items-center justify-between h-[54px] px-5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)]">
+      <header className="hidden md:block sticky top-0 z-40 bg-[var(--color-bg)]/90 backdrop-blur-md border-b border-[var(--color-border)]">
+        <div
+          className="grid grid-cols-[minmax(180px,1fr)_auto_minmax(180px,1fr)] items-center gap-6 h-20"
+          style={{ paddingInline: 'var(--side)' }}
+        >
           <Link
             to="/"
-            className="text-sm font-semibold text-[var(--color-text)] hover:text-[var(--color-accent-text)] transition-colors"
+            className="justify-self-start wf-serif text-2xl leading-none text-[var(--color-text)] px-2 py-1.5 -mx-2 -my-1.5 rounded-lg hover:opacity-80 transition-opacity"
           >
             Rizki Aditiya
           </Link>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-1">
-            {navLinks.map(({ label, path }) => {
+          <nav id="main-nav" aria-label="Main" className="flex items-center gap-8">
+            {desktopLinks.map(({ label, path }) => {
               const isActive = pathname === path || (path !== '/' && pathname.startsWith(path));
               return (
                 <Link
                   key={path}
                   to={path}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative px-4 py-1.5 rounded-full text-[13px] transition-colors ${
+                  className={`px-2 py-1.5 -mx-2 -my-1.5 rounded-lg text-[16px] font-medium transition-colors underline-offset-[6px] hover:underline ${
                     isActive
-                      ? 'text-[#F4F5EA] font-semibold'
-                      : 'text-[var(--color-muted)] hover:text-[var(--color-text)] font-normal'
+                      ? 'text-[var(--color-accent-text)] underline font-semibold'
+                      : 'text-[var(--color-text)]'
                   }`}
                 >
-                  {isActive && (
-                    <Motion.span
-                      layoutId="nav-active-pill"
-                      className="absolute inset-0 rounded-full bg-[#4B5320] -z-10"
-                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
-                    />
-                  )}
                   {label}
                 </Link>
               );
             })}
           </nav>
 
-          <ThemeToggle isDarkMode={isDarkMode} onToggle={toggleDarkMode} />
+          <div className="justify-self-end flex items-center gap-2.5">
+            <ThemeToggle isDarkMode={isDarkMode} onToggle={toggleDarkMode} />
+            <Link
+              to="/contact"
+              aria-current={isContactActive ? 'page' : undefined}
+              className="wf-pill-ink"
+            >
+              Plan a project
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -163,7 +171,7 @@ export default function Navbar() {
                 key={path}
                 to={path}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] px-2 py-1 rounded-md transition-colors ${
+                className={`flex flex-col items-center justify-center gap-1 min-w-[54px] min-h-[44px] px-2 py-1 rounded-md transition-colors ${
                   isActive
                     ? 'text-[var(--color-accent-text)]'
                     : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
@@ -180,8 +188,6 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
-
-      <div className="md:hidden h-16" />
     </>
   );
 }

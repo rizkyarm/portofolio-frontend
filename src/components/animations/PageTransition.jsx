@@ -1,41 +1,29 @@
-import { motion as Motion, AnimatePresence } from 'framer-motion';
+import { motion as Motion } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
 
-const pageVariants = {
-  initial: {
-    opacity: 0,
-    y: 8,
-  },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.22,
-      ease: [0.22, 1, 0.36, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    transition: {
-      duration: 0.12,
-    },
-  },
-};
+const ease = [0.22, 1, 0.36, 1];
 
 export default function PageTransition({ children }) {
-  const location = useLocation();
+  const { pathname } = useLocation();
 
   return (
-    <AnimatePresence mode="wait">
+    <div className="relative">
       <Motion.div
-        key={location.pathname}
-        variants={pageVariants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
+        key={`wipe-${pathname}`}
+        aria-hidden="true"
+        initial={{ scaleX: 0, opacity: 1 }}
+        animate={{ scaleX: 1, opacity: 0 }}
+        transition={{ duration: 0.55, ease }}
+        className="pointer-events-none fixed top-0 left-0 right-0 h-[2px] z-[70] origin-left bg-[var(--color-accent-text)]"
+      />
+      <Motion.div
+        key={pathname}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.42, ease }}
       >
         {children}
       </Motion.div>
-    </AnimatePresence>
+    </div>
   );
 }

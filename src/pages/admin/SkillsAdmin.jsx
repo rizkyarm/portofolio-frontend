@@ -576,21 +576,24 @@ export default function SkillsAdmin() {
     : 0;
 
   return (
-    <div className={`min-h-screen ${isDarkMode ? 'bg-gray-900' : 'bg-gray-50'}`}>
-      <div className="p-6 md:p-8 max-w-7xl mx-auto">
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div className="min-h-screen bg-[var(--color-bg)]">
+      <div className="p-6 md:p-8 max-w-6xl mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 pb-6 border-b border-[var(--color-border)]">
           <div>
-            <h1 className={`font-sora font-bold text-2xl ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Skills</h1>
-            <p className={`text-sm mt-0.5 ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+            <p className="wf-label mb-2">
+              <b>03</b> Capabilities
+            </p>
+            <h1 className="wf-serif text-4xl text-[var(--color-text)]">Skills.</h1>
+            <p className="text-sm mt-1 text-[var(--color-muted)]">
               {loading ? 'Mensinkronkan data...' : `${skills.length} skill · ${totalVisible} ditampilkan · rata-rata ${avgLevel}%`}
             </p>
           </div>
           <button
+            type="button"
             onClick={() => { setEditTarget(null); setShowModal(true); }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-brand-purple text-white text-sm font-semibold rounded-xl hover:bg-purple-700 transition-colors self-start sm:self-auto"
+            className="wf-pill-ink self-start sm:self-auto"
           >
-            <Plus size={16} />
+            <Plus size={16} aria-hidden="true" />
             Tambah Skill
           </button>
         </div>
@@ -602,21 +605,21 @@ export default function SkillsAdmin() {
               ? Math.round(items.reduce((sum, s) => sum + (s.level ?? 0), 0) / items.length)
               : 0;
             return (
-              <div key={cat.key} className={`rounded-2xl border p-4 ${isDarkMode ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-100'}`}>
+              <div key={cat.key} className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <div className={`text-xs font-semibold uppercase tracking-wide ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>
+                  <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[var(--color-accent-text)]">
                     {cat.label}
                   </div>
-                  <Star size={13} className={isDarkMode ? 'text-gray-600' : 'text-gray-300'} />
+                  <Star size={13} className="text-[var(--color-muted)]" aria-hidden="true" />
                 </div>
-                <div className={`font-sora font-bold text-2xl mb-1 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
+                <div className="wf-serif text-3xl mb-1 text-[var(--color-text)]">
                   {items.length}
                 </div>
-                <div className={`text-xs mb-2 ${isDarkMode ? 'text-gray-500' : 'text-gray-400'}`}>skill · avg {avg}%</div>
-                <div className={`h-1.5 rounded-full overflow-hidden ${isDarkMode ? 'bg-gray-700' : 'bg-gray-100'}`}>
+                <div className="text-xs mb-2 text-[var(--color-muted)]">skill · avg {avg}%</div>
+                <div className="h-1.5 rounded-full overflow-hidden bg-[var(--color-bg)] border border-[var(--color-border)]">
                   <div
-                    className="h-full rounded-full"
-                    style={{ width: `${avg}%`, background: cat.color }}
+                    className="h-full rounded-full bg-[var(--color-accent-text)]"
+                    style={{ width: `${avg}%` }}
                   />
                 </div>
               </div>

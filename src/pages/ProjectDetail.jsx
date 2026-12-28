@@ -136,8 +136,8 @@ export default function ProjectDetail() {
       />
 
       {/* Sticky Sub-navigation */}
-      <div className="sticky top-0 md:top-20 z-30 bg-[var(--color-surface)] border-y border-[var(--color-border)]">
-        <div className="max-w-5xl mx-auto px-6 h-12 flex items-center gap-4">
+      <div className="sticky top-0 md:top-20 z-30 bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-border)]">
+        <div className="max-w-6xl mx-auto px-6 lg:px-10 h-14 flex items-center gap-4">
           <button
             type="button"
             onClick={() => navigate(-1)}
@@ -164,7 +164,7 @@ export default function ProjectDetail() {
                   }}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
                     active
-                      ? 'bg-[#4B5320] text-[#F4F5EA]'
+                      ? 'bg-[var(--color-accent)] text-[var(--color-accent-fg)]'
                       : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
                   }`}
                 >
@@ -180,7 +180,7 @@ export default function ProjectDetail() {
                 href={project.demo_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-xs font-semibold"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-xs font-semibold"
               >
                 <ExternalLink size={12} aria-hidden="true" />
                 Live Demo
@@ -191,7 +191,7 @@ export default function ProjectDetail() {
                 href={project.repo_url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] text-xs font-semibold text-[var(--color-text)]"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[var(--color-border)] text-xs font-semibold text-[var(--color-text)] hover:border-current"
               >
                 <FaGithub size={12} aria-hidden="true" />
                 Source
@@ -202,70 +202,74 @@ export default function ProjectDetail() {
       </div>
 
       {/* Hero Split */}
-      <section className="max-w-5xl mx-auto px-6 py-10 md:py-14 border-b border-[var(--color-border)]">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[var(--color-muted)] mb-5">
-          <Link to="/" className="hover:text-[var(--color-text)]">Home</Link>
-          <ChevronRight size={12} aria-hidden="true" />
-          <Link to="/projects" className="hover:text-[var(--color-text)]">Projects</Link>
-          <ChevronRight size={12} aria-hidden="true" />
-          <span className="text-[var(--color-text)] font-medium truncate">{project.title}</span>
-        </nav>
+      <section className="relative border-b border-[var(--color-border)]">
+        <div className="wf-lines hidden md:grid" aria-hidden="true">
+          <i /><i /><i /><i />
+        </div>
+        <div className="relative z-10 max-w-6xl mx-auto px-6 lg:px-10 py-10 md:py-14">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs uppercase tracking-[0.08em] text-[var(--color-muted)] mb-5">
+            <Link to="/" className="hover:text-[var(--color-text)]">Home</Link>
+            <ChevronRight size={12} aria-hidden="true" />
+            <Link to="/projects" className="hover:text-[var(--color-text)]">Projects</Link>
+            <ChevronRight size={12} aria-hidden="true" />
+            <span className="text-[var(--color-text)] font-medium truncate">{project.title}</span>
+          </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6">
-            <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)] mb-2">
-              {catLabel}
-            </p>
-            <h1 className="font-display uppercase text-4xl sm:text-5xl tracking-tight text-[var(--color-text)] mb-4">
-              {project.title}
-            </h1>
-            <p className="text-sm sm:text-base text-[var(--color-muted)] leading-relaxed mb-6">
-              {project.short_description || project.description?.substring(0, 180)}
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-6">
+              <p className="wf-label mb-3">
+                <b>01</b> {catLabel}
+              </p>
+              <h1 className="wf-h2 text-[var(--color-text)] mb-4">
+                {project.title}
+              </h1>
+              <p className="text-sm sm:text-base text-[var(--color-muted)] leading-relaxed mb-6">
+                {project.short_description || project.description?.substring(0, 180)}
+              </p>
 
-            {tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-6">
-                {tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="text-xs font-medium px-3 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)]"
+              {tags.length > 0 && (
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-xs font-medium px-3 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-3">
+                {project.demo_url && (
+                  <a
+                    href={project.demo_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="wf-pill-ink"
                   >
-                    {tag}
-                  </span>
-                ))}
+                    {project.category === 'video' ? <Play size={15} aria-hidden="true" /> : <ExternalLink size={15} aria-hidden="true" />}
+                    {project.category === 'video' ? 'Watch Video' : 'Live Demo'}
+                  </a>
+                )}
+                {project.repo_url && (
+                  <a
+                    href={project.repo_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="wf-pill-line"
+                  >
+                    <FaGithub size={15} aria-hidden="true" />
+                    Source Code
+                  </a>
+                )}
               </div>
-            )}
-
-            <div className="flex flex-wrap gap-3">
-              {project.demo_url && (
-                <a
-                  href={project.demo_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--color-accent)] text-[var(--color-accent-fg)] text-sm font-semibold hover:opacity-90 transition-opacity"
-                >
-                  {project.category === 'video' ? <Play size={15} aria-hidden="true" /> : <ExternalLink size={15} aria-hidden="true" />}
-                  {project.category === 'video' ? 'Watch Video' : 'Live Demo'}
-                </a>
-              )}
-              {project.repo_url && (
-                <a
-                  href={project.repo_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] text-sm font-semibold text-[var(--color-text)] hover:border-[var(--color-border-strong)] transition-colors"
-                >
-                  <FaGithub size={15} aria-hidden="true" />
-                  Source Code
-                </a>
-              )}
             </div>
-          </div>
 
           <div className="lg:col-span-6">
             {heroGallery.length > 0 ? (
               <div>
-                <div className="rounded-lg overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)]">
+                <div className="rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden">
                   <ImageCarousel
                     images={heroGallery}
                     alt={project.title}
@@ -275,23 +279,24 @@ export default function ProjectDetail() {
                   />
                 </div>
                 {heroGallery.length > 1 && (
-                  <p className="text-xs text-[var(--color-muted)] mt-2 flex items-center gap-1.5">
+                  <p className="text-xs text-[var(--color-muted)] mt-2.5 flex items-center gap-1.5">
                     <ImageIcon size={12} aria-hidden="true" />
-                    {heroGallery.length} images. Click to enlarge.
+                    {heroGallery.length} images · Click to enlarge
                   </p>
                 )}
               </div>
             ) : (
-              <div className="aspect-[16/10] rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-muted)]">
+              <div className="aspect-[16/10] rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center text-xs text-[var(--color-muted)]">
                 No preview image available
               </div>
             )}
           </div>
         </div>
+        </div>
       </section>
 
       {/* Main Content Tabs */}
-      <div ref={tabRef} className="max-w-5xl mx-auto px-6 py-12">
+      <div ref={tabRef} className="max-w-6xl mx-auto px-6 lg:px-10 py-12">
         <AnimatePresence mode="wait">
           <Motion.div
             key={activeTab}
@@ -485,16 +490,19 @@ export default function ProjectDetail() {
 
       {/* Other Projects */}
       {otherProjects.length > 0 && (
-        <section className="max-w-5xl mx-auto px-6 py-12 border-t border-[var(--color-border)]">
+        <section className="max-w-6xl mx-auto px-6 lg:px-10 py-12 border-t border-[var(--color-border)]">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="font-display text-3xl text-[var(--color-text)]">
+            <h2 className="wf-serif text-3xl text-[var(--color-text)]">
               More Projects
             </h2>
             <Link
               to="/projects"
-              className="text-xs font-semibold text-[var(--color-accent-text)] hover:underline"
+              className="wf-more text-xs"
             >
               View all
+              <svg className="wf-ico" aria-hidden="true">
+                <use href="#i-arrow" />
+              </svg>
             </Link>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -502,7 +510,7 @@ export default function ProjectDetail() {
               <Link
                 key={other.id}
                 to={`/projects/${other.slug || other.id}`}
-                className="group block rounded-lg bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-accent)] overflow-hidden transition-colors"
+                className="group block rounded-xl bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-border-strong)] overflow-hidden transition-colors"
               >
                 <div className="aspect-[16/10] bg-[var(--color-bg)] border-b border-[var(--color-border)] overflow-hidden">
                   {other.thumbnail ? (
@@ -518,10 +526,10 @@ export default function ProjectDetail() {
                   )}
                 </div>
                 <div className="p-4">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[var(--color-accent-text)] mb-1">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--color-accent-text)] mb-1">
                     {other.category || 'Project'}
                   </p>
-                  <h3 className="text-sm font-semibold text-[var(--color-text)] group-hover:text-[var(--color-accent-text)] transition-colors truncate">
+                  <h3 className="wf-serif text-xl text-[var(--color-text)] group-hover:text-[var(--color-accent-text)] transition-colors truncate">
                     {other.title}
                   </h3>
                 </div>
